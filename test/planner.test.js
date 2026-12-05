@@ -1,0 +1,71 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { harmony, nameColor, dominantColor } from "../src/lib/color.js";
+import { combinations, planOutfits, analyzeCandidate, findGaps, layerOrder, scoreOutfit } from "../src/lib/planner.js";
+
+const item = (id, category, rgb, extra = {}) => ({ id, title: id, category, color: { rgb, ...nameColor(rgb) }, warmth: 2, formality: 1, ...extra });
+const closet = [
+  item("white tee", "top", [245, 245, 242]),
+  item("navy knit", "top", [32, 42, 78], { warmth: 3 }),
+  item("red blouse", "top", [190, 40, 45], { formality: 2 }),
+  item("blue jeans", "bottom", [70, 98, 140]),
+  item("black trousers", "bottom", [25, 25, 28], { formality: 2 }),
+  item("camel coat", "outer", [190, 145, 95], { warmth: 3, formality: 2 }),
+];
+
+test("names and neutrals", () => {
+  assert.equal(nameColor([30, 40, 76]).name, "navy");
+  assert.equal(nameColor([30, 40, 76]).neutral, true);
+  assert.equal(nameColor([190, 35, 40]).neutral, false);
+});
+
+test("harmony: neutral anchor beats clashing hues", () => {
+  const anchored = harmony([190, 35, 40], [30, 40, 75]).score;
+  const clash = harmony([190, 35, 40], [205, 160, 40]).score; // red + mustard, ~50deg apart
+  assert.ok(anchored > clash, `${anchored} > ${clash}`);
+});
+
+test("dominant colour ignores a white background", () => {
+  const w = 20, h = 20, data = new Uint8ClampedArray(w * h * 4);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const i = (y * w + x) * 4, inside = x > 4 && x < 15 && y > 3 && y < 17;
+    data.set(inside ? [32, 42, 78, 255] : [250, 250, 250, 255], i);
+  }
+  const { rgb } = dominantColor(data, w, h);
+  assert.equal(nameColor(rgb).name, "navy");
+});
+
+test("combinations: tops x bottoms, each with and without outer", () => {
+  assert.equal(combinations(closet).length, 3 * 2 * 2);
+});
+
+test("cold rainy day prefers a layer", () => {
+  const [best] = planOutfits(closet, { tempC: 6, rain: true, occasion: "work", today: "2026-12-10" });
+  assert.ok(best.items.some((i) => i.category === "outer"));
+});
+
+test("recently worn pieces rank lower", () => {
+  const worn = closet.map((i) => (i.id === "white tee" ? { ...i, wears: ["2026-12-10"] } : i));
+  const a = scoreOutfit([worn[0], worn[3]], { today: "2026-12-10" });
+  const b = scoreOutfit([closet[0], closet[3]], { today: "2026-12-10" });
+  assert.ok(a.score < b.score);
+});
+
+test("candidate analysis flags duplicates and counts unlocked outfits", () => {
+  const dup = analyzeCandidate(closet, item("another navy knit", "top", [34, 44, 80]));
+  assert.equal(dup.tone, "skip");
+  const skirt = analyzeCandidate(closet, item("beige skirt", "bottom", [210, 190, 160]), { price: 60 });
+  assert.ok(skirt.unlocked >= 3, String(skirt.unlocked));
+  assert.equal(skirt.tone, "buy");
+  assert.ok(skirt.costPerOutfit > 0);
+});
+
+test("gap finder suggests a piece per category", () => {
+  const g = findGaps(closet);
+  assert.ok(g.ideas.length >= 2);
+  assert.ok(g.ideas[0].added > 0);
+});
+
+test("layer order: bottom, top, outer", () => {
+  assert.deepEqual(layerOrder([closet[5], closet[0], closet[3]]).map((i) => i.category), ["bottom", "top", "outer"]);
+});

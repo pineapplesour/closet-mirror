@@ -1,0 +1,222 @@
+// Outfit planning on top of what the user already owns.
+// Pure functions: closet items in, ranked outfits and buy/skip analysis out.
+//
+// Item: { id, title, category: "top"|"bottom"|"outer"|"dress", color: { rgb, name, neutral },
+//         warmth: 1..3, formality: 1..3, price?, wears?: ["YYYY-MM-DD", ...] }
+
+import { harmony, deltaE, srgbToLab, PALETTE } from "./color.js";
+
+export const CATEGORIES = ["top", "bottom", "dress", "outer"];
+export const OCCASIONS = { casual: 1, work: 2, evening: 3 };
+const GOOD = 0.7; // harmony threshold for "this works"
+
+/** Warmth an outfit should add up to for a given temperature (top+bottom ~ 2-4, outer adds 1-3). */
+export function warmthTarget(tempC) {
+  if (tempC == null) return 4;
+  if (tempC >= 25) return 2;
+  if (tempC >= 19) return 3;
+  if (tempC >= 14) return 4.5;
+  if (tempC >= 8) return 5.5;
+  return 7;
+}
+
+export function needsOuter(tempC, rain) {
+  return (tempC != null && tempC < 15) || !!rain;
+}
+
+/** Every valid combination: top+bottom or dress, each optionally with one outer layer. */
+export function combinations(items) {
+  const by = (c) => items.filter((i) => i.category === c);
+  const bases = [];
+  for (const t of by("top")) for (const b of by("bottom")) bases.push([b, t]);
+  for (const d of by("dress")) bases.push([d]);
+  const outers = by("outer");
+  const out = [];
+  for (const base of bases) {
+    out.push(base);
+    for (const o of outers) out.push([...base, o]);
+  }
+  return out;
+}
+
+export function pairHarmony(items) {
+  let sum = 0, n = 0, worst = null;
+  for (let i = 0; i < items.length; i++) {
+    for (let j = i + 1; j < items.length; j++) {
+      const h = harmony(items[i].color.rgb, items[j].color.rgb);
+      sum += h.score; n++;
+      if (!worst || h.score < worst.score) worst = { ...h, a: items[i], b: items[j] };
+    }
+  }
+  return { score: n ? sum / n : 0.8, worst };
+}
+
+function daysSince(dateStr, today) {
+  return Math.round((Date.parse(today) - Date.parse(dateStr)) / 864e5);
+}
+
+export function freshness(items, today) {
+  const per = items.map((it) => {
+    const last = (it.wears || []).slice().sort().pop();
+    if (!last) return { item: it, value: 1, days: null };
+    const d = daysSince(last, today);
+    return { item: it, value: Math.min(1, Math.max(0, d) / 7), days: d };
+  });
+  return { score: per.reduce((s, p) => s + p.value, 0) / per.length, per };
+}
+
+/** Score one outfit in context. Returns parts (0..1) and plain-English reasons. */
+export function scoreOutfit(items, ctx = {}) {
+  const today = ctx.today || new Date().toISOString().slice(0, 10);
+  const h = pairHarmony(items);
+  const warmth = items.reduce((s, i) => s + (i.warmth || 2), 0);
+  const target = warmthTarget(ctx.tempC);
+  const weather = Math.max(0, 1 - Math.abs(warmth - target) * 0.22);
+  const hasOuter = items.some((i) => i.category === "outer");
+  const outerPenalty = needsOuter(ctx.tempC, ctx.rain) && !hasOuter ? 0.35 : 0;
+  const formTarget = OCCASIONS[ctx.occasion] || 1;
+  const formality = items.reduce((s, i) => s + (i.formality || 1), 0) / items.length;
+  const occasion = Math.max(0, 1 - Math.abs(formality - formTarget) * 0.4);
+  const fresh = freshness(items, today);
+
+  const parts = {
+    color: h.score,
+    weather: Math.max(0, weather - outerPenalty),
+    occasion,
+    rotation: fresh.score,
+  };
+  const score = 0.4 * parts.color + 0.2 * parts.weather + 0.2 * parts.occasion + 0.2 * parts.rotation;
+
+  const reasons = [];
+  if (h.worst) {
+    const w = h.worst;
+    reasons.push(h.score >= GOOD
+      ? `Colours work: ${w.reason} (${w.a.color.name} + ${w.b.color.name})`
+      : `Colour risk: ${w.a.color.name} + ${w.b.color.name}, ${w.reason}`);
+  }
+  if (ctx.tempC != null) {
+    if (outerPenalty) reasons.push(`${Math.round(ctx.tempC)}°C${ctx.rain ? " and rain" : ""}: you'll want a layer`);
+    else if (warmth < target - 1) reasons.push(`Might be cool for ${Math.round(ctx.tempC)}°C`);
+    else if (warmth > target + 1) reasons.push(`Might be warm for ${Math.round(ctx.tempC)}°C`);
+    else reasons.push(`Right weight for ${Math.round(ctx.tempC)}°C`);
+  }
+  const stale = fresh.per.filter((p) => p.days != null && p.days < 3);
+  if (stale.length) reasons.push(`You wore the ${stale[0].item.title.toLowerCase()} ${stale[0].days === 0 ? "today" : stale[0].days + "d ago"}`);
+  const never = fresh.per.filter((p) => p.days == null);
+  if (never.length && never.length < items.length) reasons.push(`Gets your unworn ${never[0].item.title.toLowerCase()} out`);
+  return { items, score, parts, reasons };
+}
+
+/** Ranked, diverse outfit suggestions for today. */
+export function planOutfits(closet, ctx = {}, limit = 6) {
+  const scored = combinations(closet)
+    .map((items) => scoreOutfit(items, ctx))
+    .sort((a, b) => b.score - a.score);
+  const picked = [];
+  for (const o of scored) {
+    // Keep suggestions varied: at most one shared piece with anything already picked.
+    const ok = picked.every((p) => p.items.filter((i) => o.items.includes(i)).length <= 1);
+    if (ok) picked.push(o);
+    if (picked.length >= limit) break;
+  }
+  return picked;
+}
+
+/** Context-free "does this combination work" used for buy/skip counting. */
+function works(items) {
+  return pairHarmony(items).score >= GOOD;
+}
+
+/**
+ * Should I buy this? Counts the outfits a candidate piece adds to the closet,
+ * finds near-duplicates the user already owns, and picks the best look to try on.
+ */
+export function analyzeCandidate(closet, candidate, { price } = {}) {
+  const withIt = combinations([...closet, candidate]).filter((c) => c.includes(candidate));
+  const good = withIt.filter(works);
+  const baseCount = combinations(closet).filter(works).length;
+
+  const candLab = srgbToLab(candidate.color.rgb);
+  const duplicates = closet
+    .filter((i) => i.category === candidate.category)
+    .map((i) => ({ item: i, dE: deltaE(candLab, srgbToLab(i.color.rgb)) }))
+    .filter((d) => d.dE < 16)
+    .sort((a, b) => a.dE - b.dE);
+
+  const partners = new Map();
+  for (const combo of good) for (const i of combo) if (i !== candidate) partners.set(i.id, i);
+
+  const bestNew = good
+    .map((items) => scoreOutfit(items, { occasion: formalityName(candidate.formality) }))
+    .sort((a, b) => b.score - a.score)[0] || null;
+
+  const unlocked = good.length;
+  let verdict, tone;
+  if (duplicates.length && duplicates[0].dE < 10) {
+    verdict = `You already own something very close: ${duplicates[0].item.title}.`;
+    tone = "skip";
+  } else if (unlocked === 0) {
+    verdict = "Nothing in your closet pairs well with it yet.";
+    tone = "skip";
+  } else if (unlocked < 3) {
+    verdict = `Only ${unlocked} outfit${unlocked > 1 ? "s" : ""} with what you own. Think twice.`;
+    tone = "maybe";
+  } else {
+    verdict = `Works with ${partners.size} pieces you own and adds ${unlocked} outfits.`;
+    tone = "buy";
+  }
+  const p = price ?? candidate.price;
+  return {
+    unlocked,
+    baseCount,
+    growth: baseCount ? unlocked / baseCount : null,
+    partners: [...partners.values()],
+    duplicates,
+    bestNew,
+    costPerOutfit: p && unlocked ? p / unlocked : null,
+    verdict,
+    tone,
+  };
+}
+
+/**
+ * What single piece would unlock the most new outfits? Tries a neutral piece of each
+ * category in each neutral colour and reports the best few.
+ */
+export function findGaps(closet, limit = 3) {
+  const neutrals = PALETTE.filter((p) => p.neutral);
+  const base = combinations(closet).filter(works).length;
+  const ideas = [];
+  for (const category of ["top", "bottom", "outer"]) {
+    for (const c of neutrals) {
+      const probe = {
+        id: `probe-${category}-${c.name}`, title: `${c.name} ${category}`, category,
+        color: { rgb: c.rgb, name: c.name, neutral: true }, warmth: 2, formality: 2,
+      };
+      const lab = srgbToLab(c.rgb);
+      const dup = closet.some((i) => i.category === category && deltaE(lab, srgbToLab(i.color.rgb)) < 16);
+      if (dup) continue;
+      const added = combinations([...closet, probe]).filter((x) => x.includes(probe)).filter(works).length;
+      ideas.push({ category, color: c.name, rgb: c.rgb, added });
+    }
+  }
+  ideas.sort((a, b) => b.added - a.added);
+  const seen = new Set();
+  return {
+    base,
+    ideas: ideas.filter((i) => (seen.has(i.category) ? false : seen.add(i.category))).slice(0, limit),
+  };
+}
+
+export function formalityName(f) {
+  return f >= 3 ? "evening" : f >= 2 ? "work" : "casual";
+}
+
+/**
+ * The order garments are layered onto the person for a chained try-on:
+ * bottoms first, then the top (so it sits over the waistband), outerwear last.
+ */
+export function layerOrder(items) {
+  const rank = { bottom: 0, dress: 0, top: 1, outer: 2 };
+  return [...items].sort((a, b) => rank[a.category] - rank[b.category]);
+}

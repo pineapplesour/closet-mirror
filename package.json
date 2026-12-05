@@ -1,0 +1,19 @@
+{
+  "name": "closet-mirror",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Closet Mirror - wear what you own, try on what you're missing. Built on the Clothsy AI try-on API.",
+  "license": "MIT",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "test": "node --test test/*.test.js",
+    "pages:dev": "vite build && wrangler pages dev dist --kv BUDGET --binding MOCK=1",
+    "deploy": "vite build && wrangler pages deploy dist --project-name closet-mirror"
+  },
+  "devDependencies": {
+    "vite": "^6.0.0",
+    "wrangler": "^4.0.0"
+  }
+}

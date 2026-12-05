@@ -1,0 +1,8 @@
+name = "closet-mirror"
+pages_build_output_dir = "dist"
+compatibility_date = "2026-11-01"
+
+# Daily per-visitor try-on counter (protects the shared demo credits)
+[[kv_namespaces]]
+binding = "BUDGET"
+id = "aa90eaabb8e9446ea9c158b7187e48e1"
