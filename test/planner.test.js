@@ -69,3 +69,13 @@ test("gap finder suggests a piece per category", () => {
 test("layer order: bottom, top, outer", () => {
   assert.deepEqual(layerOrder([closet[5], closet[0], closet[3]]).map((i) => i.category), ["bottom", "top", "outer"]);
 });
+
+import { placementVerdict } from "../src/lib/planner.js";
+test("placement check uses measured band changes from real results", () => {
+  // numbers measured on real Clothsy results (tools/ notes): sweater 13.7/0.7, blouse read as skirt 3.8/9.4
+  assert.equal(placementVerdict("top", { upper: 13.7, lower: 0.7 }).ok, true);
+  assert.equal(placementVerdict("top", { upper: 3.8, lower: 9.4 }).ok, false);
+  assert.equal(placementVerdict("bottom", { upper: 3.0, lower: 13.0 }).ok, true);
+  assert.equal(placementVerdict("outer", { upper: 11.1, lower: 0.7 }).ok, true);
+  assert.equal(placementVerdict("top", { upper: 0.5, lower: 0.4 }).ok, false);
+});

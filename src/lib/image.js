@@ -50,3 +50,26 @@ export async function sha16(blob) {
   const buf = await crypto.subtle.digest("SHA-256", await blob.arrayBuffer());
   return [...new Uint8Array(buf)].slice(0, 8).map((b) => b.toString(16).padStart(2, "0")).join("");
 }
+
+async function grey(blob, w = 48, h = 64) {
+  const bmp = await loadBitmap(blob);
+  const c = document.createElement("canvas");
+  c.width = w; c.height = h;
+  const g = c.getContext("2d", { willReadFrequently: true });
+  g.drawImage(bmp, 0, 0, w, h);
+  const d = g.getImageData(0, 0, w, h).data;
+  const out = new Float32Array(w * h);
+  for (let i = 0; i < w * h; i++) out[i] = 0.299 * d[i * 4] + 0.587 * d[i * 4 + 1] + 0.114 * d[i * 4 + 2];
+  return out;
+}
+
+/** Mean pixel change in the torso band and the legs band between two full-length photos. */
+export async function bodyBandChange(beforeBlob, afterBlob) {
+  const w = 48, [a, b] = await Promise.all([grey(beforeBlob), grey(afterBlob)]);
+  const band = (y0, y1) => {
+    let s = 0, n = 0;
+    for (let y = y0; y < y1; y++) for (let x = 0; x < w; x++) { s += Math.abs(a[y * w + x] - b[y * w + x]); n++; }
+    return s / n;
+  };
+  return { upper: band(10, 30), lower: band(34, 58) };
+}

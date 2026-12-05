@@ -3,7 +3,7 @@ import { api } from "./lib/api.js";
 import { prepareJpeg, garmentColor, sha16 } from "./lib/image.js";
 import { PALETTE, hex, nameColor } from "./lib/color.js";
 import { planOutfits, analyzeCandidate, findGaps, layerOrder, CATEGORIES } from "./lib/planner.js";
-import { runChain, costOf } from "./lib/chain.js";
+import { runChain, costOf, retryStep, acceptStep } from "./lib/chain.js";
 
 // ---------- state ----------
 const S = {
@@ -397,7 +397,9 @@ async function loadSampleCloset() {
   const list = await fetch("/samples/closet.json").then((r) => r.json());
   for (const s of list) {
     const blob = await fetch(s.src).then((r) => r.blob());
-    await db.put("items", { ...s, color: { rgb: s.rgb, ...nameColor(s.rgb) }, blob, wears: s.wears || [], sample: true });
+        // Sample wear history is relative to today, so the demo behaves the same whenever it's opened.
+    const wears = (s.wornDaysAgo || []).map((d) => new Date(Date.now() - d * 864e5).toISOString().slice(0, 10));
+    await db.put("items", { ...s, color: { rgb: s.rgb, ...nameColor(s.rgb) }, blob, wears, sample: true });
   }
   S.closet = await db.all("items");
   if (!S.profile) await useSampleModelSilently();
@@ -423,7 +425,7 @@ async function openMirror(ids, { withCandidate = false } = {}) {
   const cost = await costOf(person, items);
   const title = order.map((x) => x.title).join(" + ");
   const state = order.map(() => ({ state: "todo", ms: 0 }));
-  let finalBlob = null, error = null, running = false;
+  let finalBlob = null, error = null, running = false, suspect = null;
 
   sheet(`<div class="spread"><h2>Mirror</h2><span class="badge">${cost ? `${cost} try-on${cost > 1 ? "s" : ""}` : "Saved · free"}</span></div>
     <p class="muted" style="margin:4px 0 12px">${esc(title)}</p>
@@ -441,22 +443,23 @@ async function openMirror(ids, { withCandidate = false } = {}) {
       rng?.addEventListener("input", () => mr.style.setProperty("--cut", rng.value + "%"));
       root.querySelector("#steps").innerHTML = order.map((it, i) => {
         const s = state[i];
-        const cls = s.state === "done" || s.state === "cached" ? "done" : s.state === "failed" ? "fail" : ["running", "uploading", "waiting", "checking"].includes(s.state) ? "run" : "";
-        const label = { todo: "Waiting", checking: "Checking saved looks", uploading: "Sending photos", waiting: "Busy, retrying", running: "Dressing", done: "Done", cached: s.sample ? "Pre-made sample" : "Saved earlier", failed: "Failed" }[s.state];
-        return `<li class="${cls}"><span class="st">${cls === "done" ? "✓" : i + 1}</span>${itemImg(it, "thumb")}<div><div>${esc(it.title)}</div><div class="muted">${label}</div></div><span class="ms">${s.ms ? (s.ms / 1000).toFixed(1) + "s" : ""}</span></li>`;
+        const cls = s.state === "done" || s.state === "cached" ? "done" : s.state === "failed" ? "fail" : s.state === "suspect" ? "warn" : ["running", "uploading", "waiting", "checking"].includes(s.state) ? "run" : "";
+        const label = { todo: "Waiting", checking: "Checking saved looks", uploading: "Sending photos", waiting: "Busy, retrying", running: "Dressing", done: s.checked ? "Done · placement checked" : "Done", cached: s.sample ? "Pre-made sample" : "Saved earlier", failed: "Failed", suspect: "Placement looks off" }[s.state];
+        return `<li class="${cls}"><span class="st">${cls === "done" ? "✓" : cls === "warn" ? "!" : i + 1}</span>${itemImg(it, "thumb")}<div><div>${esc(it.title)}</div><div class="muted">${label}</div></div><span class="ms">${s.ms ? (s.ms / 1000).toFixed(1) + "s" : ""}</span></li>`;
       }).join("");
       root.querySelector("#err").innerHTML = error ? `<div class="err">${esc(error)}</div>` : "";
       root.querySelector("#actions").innerHTML = finalBlob
         ? `<div class="row"><button class="btn" data-wore-now>I'm wearing this today</button><button class="btn ghost sm" style="height:56px" data-close>Done</button></div><p class="muted" style="text-align:center;margin-top:8px">Saved to Looks. Drag the image to compare.</p>`
-        : running ? "" : `<button class="btn" data-run>${error ? "Try again" : cost ? `Dress me (${cost} try-on${cost > 1 ? "s" : ""})` : "Show me"}</button>`;
+        : running ? "" : suspect ? `<div class="row"><button class="btn" data-retry>Retry this step</button><button class="btn ghost sm" style="height:56px" data-accept>Looks fine</button></div><p class="muted" style="text-align:center;margin-top:8px">Retrying uses 1 try-on. Failed ones are refunded.</p>`
+        : `<button class="btn" data-run>${error ? "Try again" : cost ? `Dress me (${cost} try-on${cost > 1 ? "s" : ""})` : "Show me"}</button>`;
     };
     const run = async () => {
-      running = true; error = null; draw();
+      running = true; error = null; suspect = null; draw();
       try {
         const res = await runChain({
           person, items,
           onStep: (ev) => {
-            state[ev.index] = { ...state[ev.index], state: ev.state, ms: ev.step?.ms ?? ev.ms ?? state[ev.index].ms, blob: ev.step?.blob || state[ev.index].blob, sample: ev.step?.sample };
+            state[ev.index] = { ...state[ev.index], state: ev.state, ms: ev.step?.ms ?? ev.ms ?? state[ev.index].ms, blob: ev.step?.blob || state[ev.index].blob, sample: ev.step?.sample, checked: !!ev.step?.placement?.ok };
             draw();
           },
         });
@@ -467,9 +470,14 @@ async function openMirror(ids, { withCandidate = false } = {}) {
         S.looks = (await db.all("looks")).sort((a, b) => b.at.localeCompare(a.at));
         api.status().then((s) => { S.status = s; }).catch(() => {});
       } catch (e) {
-        const i = state.findIndex((s) => !["done", "cached"].includes(s.state));
-        if (i >= 0) state[i].state = "failed";
-        error = friendly(e);
+        if (e.code === "PLACEMENT") {
+          suspect = e.cacheKey;
+          error = `${e.message} The engine sometimes misreads a garment photo. Retry, or keep it if it looks right to you.`;
+        } else {
+          const i = state.findIndex((s) => !["done", "cached"].includes(s.state));
+          if (i >= 0) state[i].state = "failed";
+          error = friendly(e);
+        }
       }
       running = false; draw();
     };
@@ -477,6 +485,8 @@ async function openMirror(ids, { withCandidate = false } = {}) {
       const t = e.target.closest("button");
       if (!t) return;
       if ("run" in t.dataset) run();
+      if ("retry" in t.dataset && suspect) { await retryStep(suspect); run(); }
+      if ("accept" in t.dataset && suspect) { await acceptStep(suspect); run(); }
       if ("close" in t.dataset) { close(); render(); }
       if ("woreNow" in t.dataset) { await logWorn(order.map((x) => x.id), ids); close(); render(); }
     });

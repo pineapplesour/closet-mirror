@@ -1,1 +1,190 @@
-[]
+[
+ {
+  "id": "s-top-white-tshirt",
+  "title": "White crew-neck cotton T-shirt",
+  "category": "top",
+  "rgb": [
+   244,
+   244,
+   240
+  ],
+  "warmth": 1,
+  "formality": 1,
+  "src": "/samples/garments/top-white-tshirt.jpg",
+  "wornDaysAgo": [
+   1
+  ]
+ },
+ {
+  "id": "s-top-black-tshirt",
+  "title": "Black crew-neck T-shirt",
+  "category": "top",
+  "rgb": [
+   24,
+   24,
+   26
+  ],
+  "warmth": 1,
+  "formality": 1,
+  "src": "/samples/garments/top-black-tshirt.jpg"
+ },
+ {
+  "id": "s-top-lightblue-shirt",
+  "title": "Light blue button-up shirt",
+  "category": "top",
+  "rgb": [
+   150,
+   190,
+   230
+  ],
+  "warmth": 2,
+  "formality": 2,
+  "src": "/samples/garments/top-lightblue-shirt.jpg"
+ },
+ {
+  "id": "s-top-green-turtleneck",
+  "title": "Forest green ribbed turtleneck sweater",
+  "category": "top",
+  "rgb": [
+   40,
+   85,
+   55
+  ],
+  "warmth": 3,
+  "formality": 2,
+  "src": "/samples/garments/top-green-turtleneck.jpg"
+ },
+ {
+  "id": "s-top-oatmeal-sweater",
+  "title": "Oatmeal knit turtleneck sweater",
+  "category": "top",
+  "rgb": [
+   210,
+   190,
+   160
+  ],
+  "warmth": 3,
+  "formality": 1,
+  "src": "/samples/garments/top-oatmeal-sweater.jpg"
+ },
+ {
+  "id": "s-bottom-blue-jeans",
+  "title": "Mid-blue straight-leg jeans",
+  "category": "bottom",
+  "rgb": [
+   75,
+   100,
+   140
+  ],
+  "warmth": 2,
+  "formality": 1,
+  "src": "/samples/garments/bottom-blue-jeans.jpg",
+  "wornDaysAgo": [
+   1
+  ]
+ },
+ {
+  "id": "s-bottom-black-trousers",
+  "title": "Black wool trousers",
+  "category": "bottom",
+  "rgb": [
+   24,
+   24,
+   26
+  ],
+  "warmth": 2,
+  "formality": 3,
+  "src": "/samples/garments/bottom-black-trousers.jpg"
+ },
+ {
+  "id": "s-bottom-cobalt-skirt",
+  "title": "Cobalt blue knee-length A-line skirt",
+  "category": "bottom",
+  "rgb": [
+   40,
+   80,
+   180
+  ],
+  "warmth": 1,
+  "formality": 2,
+  "src": "/samples/garments/bottom-cobalt-skirt.jpg"
+ },
+ {
+  "id": "s-bottom-denim-skirt",
+  "title": "Denim A-line midi skirt",
+  "category": "bottom",
+  "rgb": [
+   75,
+   100,
+   140
+  ],
+  "warmth": 1,
+  "formality": 1,
+  "src": "/samples/garments/bottom-denim-skirt.jpg"
+ },
+ {
+  "id": "s-outer-acidwash-denim-jacket",
+  "title": "Acid-wash cropped denim jacket",
+  "category": "outer",
+  "rgb": [
+   140,
+   165,
+   195
+  ],
+  "warmth": 2,
+  "formality": 1,
+  "src": "/samples/garments/outer-acidwash-denim-jacket.jpg"
+ },
+ {
+  "id": "s-outer-olive-jacket",
+  "title": "Olive cotton chore jacket",
+  "category": "outer",
+  "rgb": [
+   95,
+   100,
+   55
+  ],
+  "warmth": 2,
+  "formality": 1,
+  "src": "/samples/garments/outer-olive-jacket.jpg"
+ },
+ {
+  "id": "s-outer-brown-corduroy-blazer",
+  "title": "Dark brown corduroy blazer",
+  "category": "outer",
+  "rgb": [
+   110,
+   75,
+   50
+  ],
+  "warmth": 2,
+  "formality": 3,
+  "src": "/samples/garments/outer-brown-corduroy-blazer.jpg"
+ },
+ {
+  "id": "s-dress-navy-shirtdress",
+  "title": "Navy short-sleeve shirt dress",
+  "category": "dress",
+  "rgb": [
+   30,
+   40,
+   75
+  ],
+  "warmth": 2,
+  "formality": 2,
+  "src": "/samples/garments/dress-navy-shirtdress.jpg"
+ },
+ {
+  "id": "s-dress-grey-shift",
+  "title": "Grey wool shift dress",
+  "category": "dress",
+  "rgb": [
+   140,
+   142,
+   146
+  ],
+  "warmth": 2,
+  "formality": 3,
+  "src": "/samples/garments/dress-grey-shift.jpg"
+ }
+]

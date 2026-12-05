@@ -80,7 +80,9 @@ def main():
                 personRef = {"personImageUrl": prev[1]}
             else:
                 personRef = {"personImageId": upload(prev[1])}
-            idem = "pre-" + hashlib.sha256(key.encode()).hexdigest()[:40]
+            # new key whenever the garment photo changes, so a fixed photo isn't answered from the old try-on
+            gsha = hashlib.sha256(open(os.path.join(PUB, it["src"].lstrip("/")), "rb").read()).hexdigest()[:12]
+            idem = "pre-" + hashlib.sha256((key + gsha + str(prev)).encode()).hexdigest()[:40]
             t0 = time.time()
             st, d = req("POST", "/tryons", body={**personRef, "garmentImageId": garment_ids[it["id"]], "title": it["title"], "consent": True}, headers={"Idempotency-Key": idem})
             if st != 202:

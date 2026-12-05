@@ -1,1 +1,5 @@
-[]
+[
+ {"key": "sample-ava", "name": "Ava", "src": "/samples/people/ava.jpg", "note": "Sample models are AI-generated people (FLUX.1-schnell). They are not real individuals."},
+ {"key": "sample-jun", "name": "Jun", "src": "/samples/people/jun.jpg"},
+ {"key": "sample-maya", "name": "Maya", "src": "/samples/people/maya.jpg"}
+]

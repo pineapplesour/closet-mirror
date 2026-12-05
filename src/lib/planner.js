@@ -74,6 +74,8 @@ export function scoreOutfit(items, ctx = {}) {
   const weather = Math.max(0, 1 - Math.abs(warmth - target) * 0.22);
   const hasOuter = items.some((i) => i.category === "outer");
   const outerPenalty = needsOuter(ctx.tempC, ctx.rain) && !hasOuter ? 0.35 : 0;
+  // A heavy knit or coat is wrong on a warm day even if the total "adds up".
+  const heavy = ctx.tempC != null && ctx.tempC >= 22 ? items.find((i) => (i.warmth || 2) >= 3) : null;
   const formTarget = OCCASIONS[ctx.occasion] || 1;
   const formality = items.reduce((s, i) => s + (i.formality || 1), 0) / items.length;
   const occasion = Math.max(0, 1 - Math.abs(formality - formTarget) * 0.4);
@@ -81,7 +83,7 @@ export function scoreOutfit(items, ctx = {}) {
 
   const parts = {
     color: h.score,
-    weather: Math.max(0, weather - outerPenalty),
+    weather: Math.max(0, weather - outerPenalty - (heavy ? 0.5 : 0)),
     occasion,
     rotation: fresh.score,
   };
@@ -95,7 +97,8 @@ export function scoreOutfit(items, ctx = {}) {
       : `Colour risk: ${w.a.color.name} + ${w.b.color.name}, ${w.reason}`);
   }
   if (ctx.tempC != null) {
-    if (outerPenalty) reasons.push(`${Math.round(ctx.tempC)}°C${ctx.rain ? " and rain" : ""}: you'll want a layer`);
+    if (heavy) reasons.push(`Too warm for the ${heavy.title.toLowerCase()} at ${Math.round(ctx.tempC)}°C`);
+    else if (outerPenalty) reasons.push(`${Math.round(ctx.tempC)}°C${ctx.rain ? " and rain" : ""}: you'll want a layer`);
     else if (warmth < target - 1) reasons.push(`Might be cool for ${Math.round(ctx.tempC)}°C`);
     else if (warmth > target + 1) reasons.push(`Might be warm for ${Math.round(ctx.tempC)}°C`);
     else reasons.push(`Right weight for ${Math.round(ctx.tempC)}°C`);
@@ -158,7 +161,7 @@ export function analyzeCandidate(closet, candidate, { price } = {}) {
   } else if (unlocked === 0) {
     verdict = "Nothing in your closet pairs well with it yet.";
     tone = "skip";
-  } else if (unlocked < 3) {
+  } else if (unlocked < 5) {
     verdict = `Only ${unlocked} outfit${unlocked > 1 ? "s" : ""} with what you own. Think twice.`;
     tone = "maybe";
   } else {
@@ -219,4 +222,18 @@ export function formalityName(f) {
 export function layerOrder(items) {
   const rank = { bottom: 0, dress: 0, top: 1, outer: 2 };
   return [...items].sort((a, b) => rank[a.category] - rank[b.category]);
+}
+
+/**
+ * Placement check: did the garment land where it belongs? A top or jacket should change the
+ * torso more than the legs; trousers and skirts the other way round. Measured on the actual
+ * before/after images (see bodyBandChange). Catches the occasional result where the engine
+ * reads a top as a skirt.
+ */
+export function placementVerdict(category, { upper, lower }) {
+  if (Math.max(upper, lower) < 2) return { ok: false, why: "The garment doesn't seem to have changed the photo." };
+  if (category === "top" && lower > upper) return { ok: false, why: "This top seems to have landed on the lower body." };
+  if (category === "outer" && upper < 3) return { ok: false, why: "The jacket doesn't seem to show on the upper body." };
+  if (category === "bottom" && upper > lower) return { ok: false, why: "These seem to have changed the upper body instead of the legs." };
+  return { ok: true };
 }

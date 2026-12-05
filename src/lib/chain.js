@@ -6,7 +6,8 @@
 
 import { db } from "./db.js";
 import { api, withRetry, pollTryOn, ApiError } from "./api.js";
-import { layerOrder } from "./planner.js";
+import { layerOrder, placementVerdict } from "./planner.js";
+import { bodyBandChange } from "./image.js";
 
 const DAY = 864e5;
 const fresh = (iso, margin = 30 * 60e3) => iso && Date.parse(iso) - margin > Date.now();
@@ -48,6 +49,10 @@ export async function runChain({ person, items, onStep = () => {}, signal }) {
 
     // 1) Already made on this device?
     let step = await db.get("steps", cacheKey);
+    if (step?.blob && step.placement && !step.placement.ok && !step.placement.accepted) {
+      onStep({ index: i, total: order.length, item, state: "suspect", step });
+      throw placementError(step, cacheKey);
+    }
     if (step?.blob) {
       steps.push(step);
       onStep({ index: i, total: order.length, item, state: "cached", step });
@@ -106,13 +111,40 @@ export async function runChain({ person, items, onStep = () => {}, signal }) {
     }
     // Keep the exact bytes (the file carries Clothsy's machine-readable AI label).
     const blob = await api.resultBlob(done.resultUrl);
-    step = { id: cacheKey, blob, resultUrl: done.resultUrl, urlExpires: new Date(Date.now() + DAY).toISOString(), ms, tryonId: done.id, at: new Date().toISOString() };
+    // Placement check: compare the photo before and after this garment.
+    const change = await bodyBandChange(prev ? prev.blob : person.blob, blob).catch(() => null);
+    const placement = change ? placementVerdict(item.category, change) : { ok: true };
+    step = { id: cacheKey, blob, resultUrl: done.resultUrl, urlExpires: new Date(Date.now() + DAY).toISOString(), ms, tryonId: done.id, at: new Date().toISOString(), change, placement };
     await db.put("steps", step);
+    if (!placement.ok) {
+      onStep({ index: i, total: order.length, item, state: "suspect", step });
+      throw placementError(step, cacheKey);
+    }
     steps.push(step);
     onStep({ index: i, total: order.length, item, state: "done", step });
     prev = step;
   }
   return { order, steps, final: steps[steps.length - 1] };
+}
+
+function placementError(step, cacheKey) {
+  const e = new ApiError(step.placement.why, 200, "PLACEMENT");
+  e.step = step;
+  e.cacheKey = cacheKey;
+  return e;
+}
+
+/** Throw away a step that failed the placement check; the next run uses a fresh idempotency key. */
+export async function retryStep(cacheKey) {
+  const attemptKey = `attempt:${cacheKey}`;
+  await db.setKV(attemptKey, ((await db.getKV(attemptKey, 0)) || 0) + 1);
+  await db.del("steps", cacheKey);
+}
+
+/** The user looked at a flagged step and is happy with it. */
+export async function acceptStep(cacheKey) {
+  const s = await db.get("steps", cacheKey);
+  if (s) { s.placement = { ...s.placement, accepted: true }; await db.put("steps", s); }
 }
 
 /** How many paid try-ons an outfit would need right now (cached / sample steps are free). */

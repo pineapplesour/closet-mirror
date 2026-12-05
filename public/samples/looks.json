@@ -1,1 +1,38 @@
-{}
+{
+ "sample-ava|s-bottom-blue-jeans": {
+  "file": "/samples/looks/bab1667911229c4b.jpg",
+  "ms": 18967
+ },
+ "sample-ava|s-bottom-denim-skirt": {
+  "file": "/samples/looks/23979e70d46183cb.jpg",
+  "ms": 17954
+ },
+ "sample-ava|s-bottom-denim-skirt+s-top-oatmeal-sweater": {
+  "file": "/samples/looks/b246bae8e10dfe62.jpg",
+  "ms": 14896
+ },
+ "sample-ava|s-bottom-cobalt-skirt": {
+  "file": "/samples/looks/d4d315222596e045.jpg",
+  "ms": 19684
+ },
+ "sample-ava|s-bottom-cobalt-skirt+s-top-oatmeal-sweater": {
+  "file": "/samples/looks/e6842b2d80db1e22.jpg",
+  "ms": 30372
+ },
+ "sample-ava|s-bottom-cobalt-skirt+s-top-black-tshirt": {
+  "file": "/samples/looks/ad9fdc9cea784811.jpg",
+  "ms": 15048
+ },
+ "sample-ava|s-bottom-cobalt-skirt+s-top-black-tshirt+s-outer-acidwash-denim-jacket": {
+  "file": "/samples/looks/307ea544d3471d86.jpg",
+  "ms": 18375
+ },
+ "sample-ava|s-bottom-denim-skirt+s-top-black-tshirt": {
+  "file": "/samples/looks/1da7582deda783d4.jpg",
+  "ms": 20828
+ },
+ "sample-ava|s-bottom-denim-skirt+s-top-black-tshirt+s-outer-olive-jacket": {
+  "file": "/samples/looks/5c509d5af3428df6.jpg",
+  "ms": 18055
+ }
+}

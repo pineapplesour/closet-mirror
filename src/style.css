@@ -144,6 +144,7 @@ label.field { display: block; font-size: 13px; font-weight: 600; color: var(--gr
 .steps .st { width: 24px; height: 24px; border-radius: 50%; background: var(--grey100); display: grid; place-items: center; font-size: 12px; font-weight: 700; color: var(--grey500); flex: none; }
 .steps .done .st { background: var(--green500); color: #fff; }
 .steps .run .st { background: var(--blue500); color: #fff; animation: pulse 1s infinite; }
+.steps .warn .st { background: var(--orange500); color: #fff; }
 .steps .fail .st { background: var(--red500); color: #fff; }
 .steps .thumb { width: 36px; height: 48px; border-radius: 8px; object-fit: cover; background: var(--grey100); }
 .steps .ms { margin-left: auto; color: var(--grey500); font-variant-numeric: tabular-nums; font-size: 13px; }

@@ -1,1 +1,58 @@
-[]
+[
+ {
+  "id": "s-top-cobalt-blouse",
+  "title": "Cobalt blue short-sleeve blouse",
+  "category": "top",
+  "rgb": [
+   40,
+   80,
+   180
+  ],
+  "warmth": 1,
+  "formality": 2,
+  "src": "/samples/garments/top-cobalt-blouse.jpg",
+  "price": 39
+ },
+ {
+  "id": "s-bottom-navy-trousers",
+  "title": "Navy straight-leg trousers",
+  "category": "bottom",
+  "rgb": [
+   30,
+   40,
+   75
+  ],
+  "warmth": 2,
+  "formality": 2,
+  "src": "/samples/garments/bottom-navy-trousers.jpg",
+  "price": 69
+ },
+ {
+  "id": "s-outer-beige-trench",
+  "title": "Beige single-breasted trench coat",
+  "category": "outer",
+  "rgb": [
+   210,
+   190,
+   160
+  ],
+  "warmth": 3,
+  "formality": 2,
+  "src": "/samples/garments/outer-beige-trench.jpg",
+  "price": 129
+ },
+ {
+  "id": "s-dress-periwinkle-sleeveless",
+  "title": "Periwinkle sleeveless tie-waist dress",
+  "category": "dress",
+  "rgb": [
+   180,
+   165,
+   210
+  ],
+  "warmth": 1,
+  "formality": 2,
+  "src": "/samples/garments/dress-periwinkle-sleeveless.jpg",
+  "price": 85
+ }
+]
