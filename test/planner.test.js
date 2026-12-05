@@ -72,10 +72,19 @@ test("layer order: bottom, top, outer", () => {
 
 import { placementVerdict } from "../src/lib/planner.js";
 test("placement check uses measured band changes from real results", () => {
-  // numbers measured on real Clothsy results (tools/ notes): sweater 13.7/0.7, blouse read as skirt 3.8/9.4
+  // numbers measured on real Clothsy results, see tools/placement-check-data.md
   assert.equal(placementVerdict("top", { upper: 13.7, lower: 0.7 }).ok, true);
   assert.equal(placementVerdict("top", { upper: 3.8, lower: 9.4 }).ok, false);
   assert.equal(placementVerdict("bottom", { upper: 3.0, lower: 13.0 }).ok, true);
   assert.equal(placementVerdict("outer", { upper: 11.1, lower: 0.7 }).ok, true);
   assert.equal(placementVerdict("top", { upper: 0.5, lower: 0.4 }).ok, false);
+});
+
+import { works } from "../src/lib/planner.js";
+test("a combination needs agreeing colours and dress level", () => {
+  const tee = item("tee", "top", [245, 245, 242], { formality: 1 });
+  const trousers = item("trousers", "bottom", [25, 25, 28], { formality: 3 });
+  const jeans = item("jeans", "bottom", [70, 98, 140], { formality: 1 });
+  assert.equal(works([jeans, tee]), true);
+  assert.equal(works([trousers, tee]), false); // casual tee with dressy trousers: two steps apart
 });

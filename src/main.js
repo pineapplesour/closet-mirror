@@ -123,7 +123,7 @@ function outfitCard(o, i) {
   return `<article class="outfit">
     <div class="collage" style="--n:${o.items.length}">${layerOrder(o.items).map((it) => itemImg(it)).join("")}</div>
     <div class="body">
-      <div class="spread"><h3>${i === 0 ? "Best match" : "Option " + (i + 1)}</h3><span class="score">${pct(o.score)}% fit</span></div>
+      <div class="spread"><h3>${i === 0 ? "Best match" : "Option " + (i + 1)}</h3><span class="score" title="How well this outfit matches today: colour, weather, occasion and rotation">${pct(o.score)}% match</span></div>
       <div class="muted" style="margin-top:4px">${layerOrder(o.items).map((x) => esc(x.title)).join(" + ")}</div>
       <ul class="reasons">${o.reasons.map((r) => `<li>${esc(r)}</li>`).join("")}</ul>
       <div class="bars">${Object.entries(o.parts).map(([k, v]) => `<div class="bar">${k}<i><b style="width:${pct(v)}%"></b></i></div>`).join("")}</div>
@@ -141,9 +141,9 @@ function viewCloset() {
   return `<h1>My closet</h1><p class="sub">Snap the clothes you already own. Colour is read from the photo; everything stays on this device.</p>
   ${gaps && gaps.ideas[0]?.added ? `<div class="section">
     <div class="muted">Smart gap finder</div>
-    <h2 style="margin-top:4px">A ${esc(gaps.ideas[0].color)} ${gaps.ideas[0].category === "outer" ? "layer" : esc(gaps.ideas[0].category)} would add ${gaps.ideas[0].added} combinations</h2>
-    <p class="muted" style="margin:6px 0 12px">Your closet makes ${gaps.base} colour-safe combinations (top + bottom or dress, with or without a layer). Before buying anything, here's what would stretch your closet furthest:</p>
-    ${gaps.ideas.map((g) => `<div class="li"><span class="swatch" style="width:28px;height:28px;background:${hex(g.rgb)}"></span><div class="grow"><div class="t">${esc(g.color)} ${esc(g.category)}</div><div class="s">+${g.added} combinations</div></div></div>`).join("")}
+    <h2 style="margin-top:4px">A ${esc(gaps.ideas[0].color)} ${gaps.ideas[0].category === "outer" ? "layer" : esc(gaps.ideas[0].category)} would add ${gaps.ideas[0].added} ${gaps.ideas[0].category === "outer" ? "layered outfits" : "outfits"}</h2>
+    <p class="muted" style="margin:6px 0 12px">Your closet makes ${gaps.base} outfits where colours and dress level agree (top + bottom, or a dress). Before buying anything, here's what would stretch your closet furthest:</p>
+    ${gaps.ideas.map((g) => `<div class="li"><span class="swatch" style="width:28px;height:28px;background:${hex(g.rgb)}"></span><div class="grow"><div class="t">${esc(g.color)} ${esc(g.category)}</div><div class="s">+${g.added} ${g.category === "outer" ? "layered outfits" : "outfits"}</div></div></div>`).join("")}
   </div>` : ""}
   <div class="section">
     ${S.closet.length ? "" : `<div class="empty"><div class="em">🧺</div>Start with 5-10 everyday pieces:<br/>a few tops, a couple of bottoms, a jacket.</div>
@@ -166,9 +166,9 @@ function viewBuy() {
       <h2 style="margin-top:4px">${esc(cand.title)}</h2>${cand.price ? `<div class="muted">$${esc(cand.price)}</div>` : ""}
       <button class="link" data-act="clear-cand" style="margin-top:6px">Choose another</button></div></div>
       <div class="kpis">
-        <div class="kpi"><b>+${a.unlocked}</b><span>combinations that work</span></div>
+        <div class="kpi"><b>+${a.unlocked}</b><span>${cand.category === "outer" ? "outfits it layers over" : "new outfits"}</span></div>
         <div class="kpi"><b>${a.partners.length}/${S.closet.length}</b><span>pieces it pairs with</span></div>
-        <div class="kpi"><b>${a.costPerOutfit ? "$" + a.costPerOutfit.toFixed(0) : "-"}</b><span>per combination</span></div>
+        <div class="kpi"><b>${a.costPerOutfit ? "$" + a.costPerOutfit.toFixed(0) : "-"}</b><span>per outfit</span></div>
       </div>
       <div class="verdict ${a.tone}" style="margin-top:14px">${a.tone === "buy" ? "👍 " : a.tone === "maybe" ? "🤔 " : "✋ "}${esc(a.verdict)}</div>
       ${a.duplicates.length ? `<div class="cat-title">Similar pieces you already own</div><div class="hscroll">${a.duplicates.map((d) => `<div class="tile">${itemImg(d.item)}<div class="cap"><span>${esc(d.item.title)}</span></div></div>`).join("")}</div>` : ""}

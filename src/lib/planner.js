@@ -8,7 +8,7 @@ import { harmony, deltaE, srgbToLab, PALETTE } from "./color.js";
 
 export const CATEGORIES = ["top", "bottom", "dress", "outer"];
 export const OCCASIONS = { casual: 1, work: 2, evening: 3 };
-const GOOD = 0.7; // harmony threshold for "this works"
+const GOOD = 0.8; // harmony threshold for "this works"
 
 /** Warmth an outfit should add up to for a given temperature (top+bottom ~ 2-4, outer adds 1-3). */
 export function warmthTarget(tempC) {
@@ -25,7 +25,7 @@ export function needsOuter(tempC, rain) {
 }
 
 /** Every valid combination: top+bottom or dress, each optionally with one outer layer. */
-export function combinations(items) {
+export function combinations(items, { layers = true } = {}) {
   const by = (c) => items.filter((i) => i.category === c);
   const bases = [];
   for (const t of by("top")) for (const b of by("bottom")) bases.push([b, t]);
@@ -34,7 +34,7 @@ export function combinations(items) {
   const out = [];
   for (const base of bases) {
     out.push(base);
-    for (const o of outers) out.push([...base, o]);
+    if (layers) for (const o of outers) out.push([...base, o]);
   }
   return out;
 }
@@ -125,9 +125,22 @@ export function planOutfits(closet, ctx = {}, limit = 6) {
   return picked;
 }
 
-/** Context-free "does this combination work" used for buy/skip counting. */
-function works(items) {
-  return pairHarmony(items).score >= GOOD;
+/**
+ * Context-free "does this combination work", used for buy/skip counting: colours must agree
+ * and the pieces must not be more than one step apart in formality (no dressy blazer over a gym tee).
+ */
+export function works(items) {
+  const f = items.map((i) => i.formality || 1);
+  return pairHarmony(items).score >= GOOD && Math.max(...f) - Math.min(...f) <= 1;
+}
+
+/**
+ * Outfits a closet can make, counted the way people think about them: a top + bottom or a dress.
+ * Layers are counted only when the piece being judged is a layer (how many outfits can it go
+ * over?) or a dress (whose versatility comes from what you can wear over it).
+ */
+function countable(items, focus) {
+  return combinations(items, { layers: focus?.category === "outer" || focus?.category === "dress" });
 }
 
 /**
@@ -135,9 +148,9 @@ function works(items) {
  * finds near-duplicates the user already owns, and picks the best look to try on.
  */
 export function analyzeCandidate(closet, candidate, { price } = {}) {
-  const withIt = combinations([...closet, candidate]).filter((c) => c.includes(candidate));
+  const withIt = countable([...closet, candidate], candidate).filter((c) => c.includes(candidate));
   const good = withIt.filter(works);
-  const baseCount = combinations(closet).filter(works).length;
+  const baseCount = combinations(closet, { layers: false }).filter(works).length;
 
   const candLab = srgbToLab(candidate.color.rgb);
   const duplicates = closet
@@ -161,11 +174,11 @@ export function analyzeCandidate(closet, candidate, { price } = {}) {
   } else if (unlocked === 0) {
     verdict = "Nothing in your closet pairs well with it yet.";
     tone = "skip";
-  } else if (unlocked < 5) {
-    verdict = `Only ${unlocked} combination${unlocked > 1 ? "s" : ""} with what you own. Think twice.`;
+  } else if (unlocked < 3) {
+    verdict = `Only ${unlocked} outfit${unlocked > 1 ? "s" : ""} with what you own. Think twice.`;
     tone = "maybe";
   } else {
-    verdict = `Works with ${partners.size} pieces you own: ${unlocked} new combinations.`;
+    verdict = `Works with ${partners.size} pieces you own: ${unlocked} new outfits.`;
     tone = "buy";
   }
   const p = price ?? candidate.price;
@@ -188,7 +201,7 @@ export function analyzeCandidate(closet, candidate, { price } = {}) {
  */
 export function findGaps(closet, limit = 3) {
   const neutrals = PALETTE.filter((p) => p.neutral);
-  const base = combinations(closet).filter(works).length;
+  const base = combinations(closet, { layers: false }).filter(works).length;
   const ideas = [];
   for (const category of ["top", "bottom", "outer"]) {
     for (const c of neutrals) {
@@ -199,7 +212,7 @@ export function findGaps(closet, limit = 3) {
       const lab = srgbToLab(c.rgb);
       const dup = closet.some((i) => i.category === category && deltaE(lab, srgbToLab(i.color.rgb)) < 16);
       if (dup) continue;
-      const added = combinations([...closet, probe]).filter((x) => x.includes(probe)).filter(works).length;
+      const added = countable([...closet, probe], probe).filter((x) => x.includes(probe)).filter(works).length;
       ideas.push({ category, color: c.name, rgb: c.rgb, added });
     }
   }
