@@ -162,10 +162,10 @@ export function analyzeCandidate(closet, candidate, { price } = {}) {
     verdict = "Nothing in your closet pairs well with it yet.";
     tone = "skip";
   } else if (unlocked < 5) {
-    verdict = `Only ${unlocked} outfit${unlocked > 1 ? "s" : ""} with what you own. Think twice.`;
+    verdict = `Only ${unlocked} combination${unlocked > 1 ? "s" : ""} with what you own. Think twice.`;
     tone = "maybe";
   } else {
-    verdict = `Works with ${partners.size} pieces you own and adds ${unlocked} outfits.`;
+    verdict = `Works with ${partners.size} pieces you own: ${unlocked} new combinations.`;
     tone = "buy";
   }
   const p = price ?? candidate.price;

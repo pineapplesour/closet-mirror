@@ -1,5 +1,9 @@
 [
- {"key": "sample-ava", "name": "Ava", "src": "/samples/people/ava.jpg", "note": "Sample models are AI-generated people (FLUX.1-schnell). They are not real individuals."},
- {"key": "sample-jun", "name": "Jun", "src": "/samples/people/jun.jpg"},
- {"key": "sample-maya", "name": "Maya", "src": "/samples/people/maya.jpg"}
+ {
+  "key": "sample-ava",
+  "name": "Ava",
+  "src": "/samples/people/ava.jpg",
+  "created": "2026-12-05T11:45:00Z",
+  "note": "Ava is an AI-generated person (FLUX.1-schnell), not a real individual. Her sample-closet looks are pre-made, so they're free and instant."
+ }
 ]

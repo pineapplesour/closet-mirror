@@ -98,7 +98,7 @@ function viewToday() {
   }
   const outfits = planOutfits(S.closet, { ...S.ctx, today: today() }, 5);
   const c = S.ctx;
-  return `<h1>${greeting()}, here's what works today</h1>
+  return `<h1>Here's what works today</h1>
   <p class="sub">${S.closet.length} pieces in your closet · ranked for weather, occasion, colour and what you haven't worn lately.</p>
   <div class="section">
     <div class="weather">
@@ -117,10 +117,6 @@ function viewToday() {
     </div>
   </div>
   ${outfits.length ? outfits.map(outfitCard).join("") : `<div class="section"><div class="empty">Add at least one top and one bottom (or a dress) to get outfits.</div><button class="btn" data-go="closet">Open closet</button></div>`}`;
-}
-function greeting() {
-  const h = new Date().getHours();
-  return h < 12 ? "Morning" : h < 18 ? "Hi" : "Evening";
 }
 function outfitCard(o, i) {
   const ids = o.items.map((x) => x.id).join(",");
@@ -145,13 +141,13 @@ function viewCloset() {
   return `<h1>My closet</h1><p class="sub">Snap the clothes you already own. Colour is read from the photo; everything stays on this device.</p>
   ${gaps && gaps.ideas[0]?.added ? `<div class="section">
     <div class="muted">Smart gap finder</div>
-    <h2 style="margin-top:4px">A ${esc(gaps.ideas[0].color)} ${gaps.ideas[0].category === "outer" ? "layer" : esc(gaps.ideas[0].category)} would add ${gaps.ideas[0].added} outfits</h2>
-    <p class="muted" style="margin:6px 0 12px">You have ${gaps.base} outfits that work today. Before buying anything, here's what would stretch your closet furthest:</p>
-    ${gaps.ideas.map((g) => `<div class="li"><span class="swatch" style="width:28px;height:28px;background:${hex(g.rgb)}"></span><div class="grow"><div class="t">${esc(g.color)} ${esc(g.category)}</div><div class="s">+${g.added} outfits</div></div></div>`).join("")}
+    <h2 style="margin-top:4px">A ${esc(gaps.ideas[0].color)} ${gaps.ideas[0].category === "outer" ? "layer" : esc(gaps.ideas[0].category)} would add ${gaps.ideas[0].added} combinations</h2>
+    <p class="muted" style="margin:6px 0 12px">Your closet makes ${gaps.base} colour-safe combinations (top + bottom or dress, with or without a layer). Before buying anything, here's what would stretch your closet furthest:</p>
+    ${gaps.ideas.map((g) => `<div class="li"><span class="swatch" style="width:28px;height:28px;background:${hex(g.rgb)}"></span><div class="grow"><div class="t">${esc(g.color)} ${esc(g.category)}</div><div class="s">+${g.added} combinations</div></div></div>`).join("")}
   </div>` : ""}
   <div class="section">
     ${S.closet.length ? "" : `<div class="empty"><div class="em">🧺</div>Start with 5-10 everyday pieces:<br/>a few tops, a couple of bottoms, a jacket.</div>
-      <button class="btn secondary" data-act="sample-closet" style="margin-bottom:16px">Load a sample closet (16 pieces)</button>`}
+      <button class="btn secondary" data-act="sample-closet" style="margin-bottom:16px">Load a sample closet</button>`}
     ${groups.map(([c, list]) => `<div class="cat-title">${CAT_LABEL[c]} <span class="muted">${list.length || ""}</span></div>
       <div class="grid">${list.map((it) => `<button class="tile" data-edit="${it.id}">${itemImg(it)}<div class="cap"><span class="swatch" style="background:${hex(it.color.rgb)}"></span><span>${esc(it.title)}</span></div></button>`).join("")}
       <button class="tile add" data-add="${c}"><b>+</b>Add</button></div>`).join("")}
@@ -170,16 +166,16 @@ function viewBuy() {
       <h2 style="margin-top:4px">${esc(cand.title)}</h2>${cand.price ? `<div class="muted">$${esc(cand.price)}</div>` : ""}
       <button class="link" data-act="clear-cand" style="margin-top:6px">Choose another</button></div></div>
       <div class="kpis">
-        <div class="kpi"><b>+${a.unlocked}</b><span>new outfits</span></div>
+        <div class="kpi"><b>+${a.unlocked}</b><span>combinations that work</span></div>
         <div class="kpi"><b>${a.partners.length}/${S.closet.length}</b><span>pieces it pairs with</span></div>
-        <div class="kpi"><b>${a.costPerOutfit ? "$" + a.costPerOutfit.toFixed(0) : "-"}</b><span>per outfit</span></div>
+        <div class="kpi"><b>${a.costPerOutfit ? "$" + a.costPerOutfit.toFixed(0) : "-"}</b><span>per combination</span></div>
       </div>
       <div class="verdict ${a.tone}" style="margin-top:14px">${a.tone === "buy" ? "👍 " : a.tone === "maybe" ? "🤔 " : "✋ "}${esc(a.verdict)}</div>
       ${a.duplicates.length ? `<div class="cat-title">Similar pieces you already own</div><div class="hscroll">${a.duplicates.map((d) => `<div class="tile">${itemImg(d.item)}<div class="cap"><span>${esc(d.item.title)}</span></div></div>`).join("")}</div>` : ""}
       ${a.partners.length ? `<div class="cat-title">Goes with</div><div class="hscroll">${a.partners.slice(0, 10).map((p) => `<div class="tile">${itemImg(p)}<div class="cap"><span>${esc(p.title)}</span></div></div>`).join("")}</div>` : ""}
       ${a.bestNew ? `<div style="height:16px"></div>
-        <button class="btn" data-try="${a.bestNew.items.map((x) => x.id).join(",")}" data-with-cand="1">Try it on with my ${esc(a.bestNew.items.filter((x) => x !== cand).map((x) => x.title.toLowerCase()).join(" + "))}</button>
-        <p class="muted" style="text-align:center;margin:8px 0 0">See it on you, styled with clothes you already own - before you buy.</p>` : ""}
+        <button class="btn" data-try="${a.bestNew.items.map((x) => x.id).join(",")}" data-with-cand="1">See it on me with my clothes</button>
+        <p class="muted" style="text-align:center;margin:8px 0 0">Styled with your ${esc(a.bestNew.items.filter((x) => x !== cand).map((x) => x.title.toLowerCase()).join(" and "))} - before you buy.</p>` : ""}
       ${a.tone !== "skip" ? `<div style="height:8px"></div><button class="btn ghost" data-act="keep-cand">I bought it - add to my closet</button>` : ""}
     </div>`;
   }
@@ -363,7 +359,7 @@ function photoSheet() {
           root.querySelector("#pv").outerHTML = `<img class="photo" id="pv" src="${URL.createObjectURL(chosen)}" alt="Your photo"/>`;
           sync();
         } else if ("ok" in t.dataset) {
-          S.profile = { id: "profile", key: "me-" + (await sha16(chosen)), blob: chosen, consent: true, store: "kv" };
+          S.profile = { id: "profile", key: "me-" + (await sha16(chosen)), blob: chosen, consent: true, consentAt: new Date().toISOString(), store: "kv" };
           await db.put("kv", S.profile);
           close();
           render();
@@ -380,13 +376,13 @@ async function useSampleModel() {
   const models = await fetch("/samples/people.json").then((r) => r.json()).catch(() => []);
   if (!models.length) return toast("No sample model available.");
   const pick = await new Promise((resolve) => {
-    sheet(`<h2>Sample models</h2><p class="muted" style="margin:6px 0 14px">${esc(models[0].note || "Adults who agreed to their photos being used for this demo.")}</p>
+    sheet(`<h2>Sample models</h2><p class="muted" style="margin:6px 0 14px">${esc(models[0].note || "")}</p>
       <div class="looks">${models.map((m, i) => `<button class="look" data-m="${i}"><img src="${esc(m.src)}" alt="${esc(m.name)}"/><div class="cap">${esc(m.name)}</div></button>`).join("")}</div>`, (root, close) => {
       root.addEventListener("click", (e) => { const t = e.target.closest("[data-m]"); if (t) { close(); resolve(models[+t.dataset.m]); } });
     });
   });
   const blob = await fetch(pick.src).then((r) => r.blob());
-  S.profile = { id: "profile", key: pick.key, blob, consent: true, sample: true, store: "kv" };
+  S.profile = { id: "profile", key: pick.key, blob, consent: true, consentAt: pick.created, sample: true, store: "kv" };
   await db.put("kv", S.profile);
   render();
   toast(`Using ${pick.name}. Sample-closet looks are pre-made and free.`);
@@ -410,7 +406,7 @@ async function useSampleModelSilently() {
   const models = await fetch("/samples/people.json").then((r) => r.json()).catch(() => []);
   if (!models.length) return;
   const blob = await fetch(models[0].src).then((r) => r.blob());
-  S.profile = { id: "profile", key: models[0].key, blob, consent: true, sample: true, store: "kv" };
+  S.profile = { id: "profile", key: models[0].key, blob, consent: true, consentAt: models[0].created, sample: true, store: "kv" };
   await db.put("kv", S.profile);
 }
 

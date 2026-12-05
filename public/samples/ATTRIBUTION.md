@@ -23,3 +23,10 @@ Files under CC BY-SA are redistributed under the same license (CC BY-SA, version
 | dress-navy-shirtdress.jpg | Navy short-sleeve shirt dress | Museum Rotterdam | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) | [Commons](https://commons.wikimedia.org/wiki/File:Knielange_wijduitlopende_jurk_van_donkerblauw_katoen,_objectnr_67257.JPG) |
 | dress-grey-shift.jpg | Grey wool shift dress | Museum Rotterdam | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) | [Commons](https://commons.wikimedia.org/wiki/File:Grijze_japon,_objectnr_69022.JPG) |
 | dress-periwinkle-sleeveless.jpg | Periwinkle sleeveless tie-waist dress | Museum Rotterdam | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) | [Commons](https://commons.wikimedia.org/wiki/File:Paarse_jurk,_objectnr_27756.JPG) |
+
+## Pre-made sample looks
+
+`public/samples/looks/*.jpg` are virtual try-on results (Clothsy AI) of the AI-generated sample model wearing
+the garments above. They are adaptations of the garment photos and are shared under
+[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0), with the attributions above. The sample model
+(`people/ava.jpg`) was generated with FLUX.1-schnell (Apache-2.0) and is not a real person.

@@ -16,15 +16,19 @@ import { mockClient } from "../_lib/mock.js";
 
 const PER_VISITOR_PER_DAY = 6;   // live try-ons a visitor can start per UTC day
 const CREDIT_FLOOR = 8;          // keep this many credits for judging / demos
+const GLOBAL_PER_DAY = 14;       // all visitors together, so the credits last through judging
 
 export async function onRequest(ctx) {
   const { request, env, params } = ctx;
   const path = "/" + (params.path || []).join("/");
   const method = request.method;
   try {
-    const client = env.MOCK === "1" || !env.CLOTHSY_API_KEY
-      ? mockClient(env, new URL(request.url).origin)
-      : new ClothsyClient(env.CLOTHSY_API_KEY);
+    // The simulated API is only used when explicitly enabled (local dev). A deployment without
+    // a key fails loudly instead of showing fake results.
+    if (env.MOCK !== "1" && !env.CLOTHSY_API_KEY) {
+      return json({ error: "Try-on is not configured on this server.", code: "UNAVAILABLE" }, 503);
+    }
+    const client = env.MOCK === "1" ? mockClient(env, new URL(request.url).origin) : new ClothsyClient(env.CLOTHSY_API_KEY);
 
     if (method === "GET" && path === "/status") return status(client, env, request);
     if (method === "POST" && path === "/images") return uploadImage(client, request);
@@ -47,9 +51,9 @@ async function status(client, env, request) {
   const used = await visitorUsage(env, request);
   return json({
     live: !!account,
-    mock: env.MOCK === "1" || !env.CLOTHSY_API_KEY,
+    mock: env.MOCK === "1",
     credits: account ? account.credits : null,
-    visitorLeft: Math.max(0, PER_VISITOR_PER_DAY - used),
+    visitorLeft: Math.max(0, Math.min(PER_VISITOR_PER_DAY - used, GLOBAL_PER_DAY - (await globalUsage(env)))),
     perVisitor: PER_VISITOR_PER_DAY,
   });
 }
@@ -65,7 +69,12 @@ async function uploadImage(client, request) {
 
 async function startTryOn(client, env, request) {
   const body = await request.json().catch(() => ({}));
-  if (body.consent !== true) return json({ error: "Consent is required before a try-on.", code: "CONSENT_REQUIRED" }, 403);
+  // The browser only sends consent after the user ticked the adult-consent box for this exact photo;
+  // it sends when they did and a hash of the photo, so the request carries the consent record.
+  const c = body.consentRecord || {};
+  if (body.consent !== true || !/^\d{4}-\d\d-\d\dT/.test(String(c.at || "")) || !/^[a-z0-9-]{6,40}$/.test(String(c.photo || ""))) {
+    return json({ error: "Consent is required before a try-on.", code: "CONSENT_REQUIRED" }, 403);
+  }
   const key = String(body.idempotencyKey || "");
   if (!/^[A-Za-z0-9_-]{8,128}$/.test(key)) return json({ error: "Missing idempotency key.", code: "MISSING_IDEMPOTENCY_KEY" }, 400);
 
@@ -78,6 +87,10 @@ async function startTryOn(client, env, request) {
   const seen = env.BUDGET ? await env.BUDGET.get(seenKey) : null;
   if (!seen) {
     const used = await visitorUsage(env, request);
+    const today = await globalUsage(env);
+    if (today >= GLOBAL_PER_DAY) {
+      return json({ error: "Today's shared live try-ons are used up. Sample looks and saved looks still work - please come back tomorrow.", code: "DEMO_LIMIT" }, 429);
+    }
     if (used >= PER_VISITOR_PER_DAY) {
       return json({ error: `This demo allows ${PER_VISITOR_PER_DAY} live try-ons per visitor per day. Saved looks and sample looks still work.`, code: "DEMO_LIMIT" }, 429);
     }
@@ -96,6 +109,7 @@ async function startTryOn(client, env, request) {
   if (!seen && env.BUDGET) {
     await env.BUDGET.put(seenKey, "1", { expirationTtl: 86400 });
     await bumpVisitor(env, request);
+    await bumpGlobal(env);
   }
   return json(started, 202);
 }
@@ -118,7 +132,7 @@ async function result(request, env) {
   const u = new URL(request.url).searchParams.get("u") || "";
   let target;
   try { target = new URL(u); } catch { return json({ error: "Bad url", code: "INVALID_REQUEST" }, 400); }
-  const isMock = env.MOCK === "1" || !env.CLOTHSY_API_KEY;
+  const isMock = env.MOCK === "1";
   const allowed =
     (target.protocol === "https:" && target.hostname === "api.clothsyai.fabricvton.com") ||
     (isMock && target.origin === new URL(request.url).origin);
@@ -147,6 +161,15 @@ async function bumpVisitor(env, request) {
   const id = await visitorId(request);
   const n = (Number(await env.BUDGET.get(id)) || 0) + 1;
   await env.BUDGET.put(id, String(n), { expirationTtl: 2 * 86400 });
+}
+
+const dayKey = () => "g:" + new Date().toISOString().slice(0, 10);
+async function globalUsage(env) {
+  return env.BUDGET ? Number(await env.BUDGET.get(dayKey())) || 0 : 0;
+}
+async function bumpGlobal(env) {
+  const n = (await globalUsage(env)) + 1;
+  await env.BUDGET.put(dayKey(), String(n), { expirationTtl: 3 * 86400 });
 }
 
 function json(data, status = 200, headers = {}) {

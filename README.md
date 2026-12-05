@@ -54,9 +54,29 @@ your photo --(trousers)--> look 1 --(shirt)--> look 2 --(coat)--> look 3
 6. **Keep the AI label.** Results are stored byte-for-byte in IndexedDB (fetched through a tiny proxy),
    so the XMP *made with AI* label inside each file survives, and every result is captioned
    "AI-generated try-on" on screen and in alt text.
-7. **Key stays on the server.** The browser talks only to `/api/*` (a Cloudflare Pages Function). The key
-   is a server secret. A KV counter limits live try-ons per visitor per day and stops before the shared
-   credits run out, so the public demo stays usable for judges.
+7. **Placement check.** After every step the app compares the photo before and after in a torso band and a
+   legs band (`bodyBandChange` in `src/lib/image.js`, rules in `placementVerdict` in `src/lib/planner.js`).
+   A top that changed the legs, or trousers that changed the torso, is flagged with *Retry this step* /
+   *Looks fine* instead of being layered over silently.
+8. **Key stays on the server.** The browser talks only to `/api/*` (a Cloudflare Pages Function). The key
+   is a server secret. KV counters limit live try-ons per visitor and per day overall, so the shared credits
+   last through judging. Without a key the server answers 503; the simulated API only runs when `MOCK=1`.
+
+## Try-on latency and accuracy (measured)
+
+All numbers are from real Clothsy AI results made while building this (sample model, sample closet).
+
+| What | Result |
+| --- | --- |
+| Time per layer, start to finished image (9 steps, includes 2.5 s polling) | median 18.4 s, fastest 14.9 s, slowest 30.4 s |
+| A 3-piece outfit, first time | about 55 s (three layers in sequence); every photo is uploaded in parallel before the first layer |
+| Same outfit again, or another outfit sharing the same first layers | instant for the shared layers (cached), no credit |
+| Placement check on 11 real results | 10 correct placements, all passed; 1 misplacement (a white blouse rendered as a skirt), flagged |
+
+What we learned about inputs: garments photographed on a dark dress form were sometimes read as the wrong
+type of garment. Cutting the garment out onto white fixed most of them; for two sample items the engine
+still misplaced the garment, so we left them out of the sample closet. That is why the placement check
+exists for photos users bring themselves.
 
 ## Architecture
 
@@ -101,20 +121,25 @@ npm run deploy
 ### Pre-made sample looks
 
 `tools/precompute.py` runs the same layered try-on for the sample model and sample closet and writes
-`public/samples/looks/` + `looks.json`, so visitors can explore with the sample model without spending credits.
+`public/samples/looks/` + `looks.json`, so visitors can explore the top suggestions and the sample shop with
+the sample model without spending credits. Other combinations run live (limited per visitor and per day).
 
 ## Responsible use
 
-- A try-on needs an explicit confirmation that the photo shows the user or an adult who agreed. The server
-  rejects any request without `consent: true`.
+- A try-on needs an explicit confirmation that the photo shows the user or an adult who agreed. The browser
+  sends that confirmation with each request (time of consent + an id derived from the photo), and the server
+  rejects requests without it. Age is self-declared; the API also rejects photos that don't show one adult.
 - The sample models are **AI-generated people (FLUX.1-schnell, Apache-2.0); they are not real individuals.**
 - Every result is labelled as AI-generated, with a note that real fit, colour and drape may differ.
-- Sample garment photos and their licences are listed in `public/samples/ATTRIBUTION.md`.
+- Sample garment photos and their licences are listed in `public/samples/ATTRIBUTION.md`. The pre-made
+  sample looks in `public/samples/looks/` are adaptations of those photos and are shared under CC BY-SA 4.0.
 
 ## Built during the hackathon
 
-Closet Mirror was started on 5 December 2026, after registration for HackTheFashion Global'26 opened,
-and built out during the submission period by a student at Yonsei University. The commit history shows the timeline.
+Closet Mirror was started on 5 December 2026, after registration for HackTheFashion Global'26 opened and
+three days before the submission period began (8 December). A first working version existed before
+8 December; what changed after that date is listed in [CHANGELOG.md](CHANGELOG.md) and visible in the
+commit history. Built by a student at Yonsei University.
 
 ## Licence
 

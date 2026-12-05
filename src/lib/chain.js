@@ -42,6 +42,22 @@ export async function runChain({ person, items, onStep = () => {}, signal }) {
   const order = layerOrder(items);
   const steps = [];
   let prev = null;
+
+  // Latency: upload every photo a live step will need in parallel, up front (uploads are free),
+  // instead of one by one between try-ons.
+  const samples0 = await sampleLooks();
+  const live = [];
+  for (let i = 0; i < order.length; i++) {
+    const k = `${person.key}|${order.slice(0, i + 1).map((x) => x.id).join("+")}`;
+    if (!(await db.get("steps", k))?.blob && !samples0[k]) live.push(i);
+  }
+  if (live.length) {
+    onStep({ index: live[0], total: order.length, item: order[live[0]], state: "uploading" });
+    await Promise.all([
+      ...(live[0] === 0 ? [uploadedRef(person, person.store)] : []),
+      ...live.map((i) => uploadedRef(order[i], order[i].candidate ? null : "items")),
+    ]);
+  }
   for (let i = 0; i < order.length; i++) {
     const item = order[i];
     const cacheKey = `${person.key}|${order.slice(0, i + 1).map((x) => x.id).join("+")}`;
@@ -84,7 +100,11 @@ export async function runChain({ person, items, onStep = () => {}, signal }) {
     const attemptKey = `attempt:${cacheKey}`;
     const attempt = (await db.getKV(attemptKey, 0)) || 0;
     const idempotencyKey = `cm-${await shortHash(cacheKey)}-${attempt}`;
-    const body = { person: personRef, garment: garmentRef, title: item.title, consent: true, idempotencyKey };
+    const body = {
+      person: personRef, garment: garmentRef, title: item.title, idempotencyKey,
+      consent: person.consent === true,
+      consentRecord: { at: person.consentAt, photo: person.key },
+    };
 
     const t0 = performance.now();
     let started;
