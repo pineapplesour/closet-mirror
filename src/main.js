@@ -1,5 +1,5 @@
 import { db } from "./lib/db.js";
-import { api } from "./lib/api.js";
+import { api, judge } from "./lib/api.js";
 import { prepareJpeg, garmentColor, sha16 } from "./lib/image.js";
 import { PALETTE, hex, nameColor } from "./lib/color.js";
 import { planOutfits, analyzeCandidate, findGaps, layerOrder, CATEGORIES } from "./lib/planner.js";
@@ -46,6 +46,8 @@ function toast(msg, ms = 2600) {
 
 // ---------- boot ----------
 async function boot() {
+  const jc = new URLSearchParams(location.search).get("judge");
+  if (jc) { judge.set(jc.trim()); history.replaceState(null, "", location.pathname + location.hash); }
   S.closet = await db.all("items");
   S.looks = (await db.all("looks")).sort((a, b) => b.at.localeCompare(a.at));
   S.profile = (await db.get("kv", "profile")) || null;
@@ -67,7 +69,7 @@ function header() {
   const st = S.status;
   const pill = !st ? `<span class="pill">…</span>`
     : st.mock ? `<span class="pill">Offline demo</span>`
-    : `<span class="pill live" title="Live try-ons left for you today"><span class="dot"></span>${st.visitorLeft} live try-ons</span>`;
+    : `<span class="pill live" title="Live try-ons left for you today"><span class="dot"></span>${st.visitorLeft} live try-ons${st.judge ? " · judge" : ""}</span>`;
   return `<header class="top"><div class="brand"><img src="/icon.svg" alt="" />Closet Mirror</div>${pill}</header>`;
 }
 
@@ -223,7 +225,13 @@ function viewMe() {
       <li>Every step is cached, so outfits that share a piece share the paid step. Retries reuse the same Idempotency-Key, so you're never charged twice.</li>
       <li>Results are kept on this device byte-for-byte, so the AI label inside each file survives.</li>
     </ul>
-    ${st ? `<div class="note">${st.mock ? "Running without an API key: try-ons are simulated." : `Demo credits left: <b>${st.credits ?? "?"}</b> · your live try-ons today: <b>${st.visitorLeft}/${st.perVisitor}</b>. Sample model + sample closet looks are pre-made and free.`}</div>` : ""}
+    ${st ? `<div class="note">${st.mock ? "Running without an API key: try-ons are simulated." : `Demo credits left: <b>${st.credits ?? "?"}</b> · your live try-ons today: <b>${st.visitorLeft}</b>${st.judge ? " (judge access)" : ""}. Pre-made sample looks are free.`}</div>` : ""}
+  </div>
+  <div class="section">
+    <h3>Judge access</h3>
+    <p class="muted" style="margin:4px 0 12px">Public live try-ons are capped so the shared credits last through judging. Judges have a code in the testing instructions.</p>
+    ${judge.get() ? `<div class="row"><div class="grow"><b>${st?.judge ? "Judge code active" : "Code saved - checking…"}</b></div><button class="link" data-act="judge-clear">Remove</button></div>`
+      : `<div class="row"><input id="judge-code" class="input" autocomplete="off" placeholder="Judge code" style="flex:1"/><button class="btn sm" style="width:auto;padding:0 18px" data-act="judge-save">Use</button></div>`}
   </div>
   <div class="section">
     <h3>Privacy</h3>
@@ -590,6 +598,13 @@ document.addEventListener("click", async (e) => {
     case "sample-model": return useSampleModel();
     case "del-photo": await db.del("kv", "profile"); S.profile = null; render(); return;
     case "locate": return locate();
+    case "judge-save": {
+      judge.set(document.getElementById("judge-code")?.value.trim() || "");
+      S.status = await api.status().catch(() => S.status);
+      render();
+      return toast(S.status?.judge ? "Judge access on" : "That code didn't work");
+    }
+    case "judge-clear": judge.set(""); S.status = await api.status().catch(() => S.status); render(); return;
     case "clear-cand": S.candidate = null; render(); return;
     case "keep-cand": {
       const it = { ...S.candidate, candidate: undefined, added: today() };

@@ -13,6 +13,7 @@
     "deploy": "vite build && wrangler pages deploy dist --project-name closet-mirror"
   },
   "devDependencies": {
+    "fake-indexeddb": "^6.2.9",
     "vite": "^6.0.0",
     "wrangler": "^4.0.0"
   }

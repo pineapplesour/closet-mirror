@@ -3,8 +3,17 @@ export class ApiError extends Error {
   constructor(message, status, code) { super(message); this.status = status; this.code = code; }
 }
 
+// Judges get a code (in the submission's testing instructions, or as ?judge=… in the test link).
+// It only lifts the public demo limits; the key itself never leaves the server.
+export const judge = {
+  get: () => { try { return localStorage.getItem("judgeCode") || ""; } catch { return ""; } },
+  set: (c) => { try { c ? localStorage.setItem("judgeCode", c) : localStorage.removeItem("judgeCode"); } catch {} },
+};
+
 async function call(path, init = {}) {
   let res;
+  const code = judge.get();
+  if (code) init = { ...init, headers: { ...(init.headers || {}), "X-Judge-Code": code } };
   try { res = await fetch(path, init); }
   catch { throw new ApiError("You seem to be offline.", 0, "NETWORK"); }
   const data = await res.json().catch(() => ({}));
