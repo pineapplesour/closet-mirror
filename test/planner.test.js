@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { harmony, nameColor, dominantColor } from "../src/lib/color.js";
-import { combinations, planOutfits, analyzeCandidate, findGaps, layerOrder, scoreOutfit } from "../src/lib/planner.js";
+import { combinations, planOutfits, analyzeCandidate, findGaps, layerOrder, scoreOutfit, typicalOutfitsPerPiece } from "../src/lib/planner.js";
 
 const item = (id, category, rgb, extra = {}) => ({ id, title: id, category, color: { rgb, ...nameColor(rgb) }, warmth: 2, formality: 1, ...extra });
 const closet = [
@@ -87,4 +87,17 @@ test("a combination needs agreeing colours and dress level", () => {
   const jeans = item("jeans", "bottom", [70, 98, 140], { formality: 1 });
   assert.equal(works([jeans, tee]), true);
   assert.equal(works([trousers, tee]), false); // casual tee with dressy trousers: two steps apart
+});
+
+test("buy bar scales with the closet: a typical piece of the same type is the yardstick", () => {
+  // In this closet each bottom is in a few good outfits; a candidate bottom is judged against that median.
+  const t = typicalOutfitsPerPiece(closet, "bottom");
+  assert.equal(t.sameCategory, true);
+  assert.ok(t.median >= 1);
+  const weak = analyzeCandidate(closet, item("mustard skirt", "bottom", [205, 160, 40], { formality: 3 }));
+  assert.ok(weak.unlocked < t.median || weak.tone === "skip", "a hard-to-pair piece doesn't clear the bar");
+  assert.notEqual(weak.tone, "buy");
+  const strong = analyzeCandidate(closet, item("beige skirt", "bottom", [210, 190, 160]));
+  assert.ok(strong.unlocked >= strong.typical.median);
+  assert.equal(strong.tone, "buy");
 });

@@ -1,6 +1,6 @@
 # Garment sample closet - attribution
 
-All images come from Wikimedia Commons. Each file was downscaled and re-encoded as JPEG (metadata stripped). For most files the background and the display form/mannequin were also removed and replaced with white (garment segmentation with the u2net_cloth_seg model), so the try-on engine sees one garment; the jeans, denim skirt and white T-shirt photos are unchanged apart from resizing.
+All images come from Wikimedia Commons. Each file was downscaled and re-encoded as JPEG (metadata stripped). For most files the background and the display form/mannequin were also removed and replaced with white (garment segmentation with the u2net_cloth_seg model), so the try-on engine sees one garment; the jeans and denim skirt were cut off their black backdrop and dress form by colour masking plus GrabCut (8 December 2026); the white T-shirt photo is unchanged apart from resizing.
 Files under CC BY-SA are redistributed under the same license (CC BY-SA, version as listed). Museum Rotterdam photos credit the museum as photographer; the garment maker named on Commons is not the photographer.
 
 | File | Item | Author | License | Source |
@@ -9,6 +9,8 @@ Files under CC BY-SA are redistributed under the same license (CC BY-SA, version
 | top-black-tshirt.jpg | Black crew-neck T-shirt | Pajju12 | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [Commons](https://commons.wikimedia.org/wiki/File:Clean-blank-shirt-hanger.jpg) |
 | top-lightblue-shirt.jpg | Light blue button-up shirt | Museum Rotterdam | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) | [Commons](https://commons.wikimedia.org/wiki/File:Lichtblauw_overhemd_uniform_%E2%80%9CRET%E2%80%9D,_objectnr_64629-5.JPG) |
 | top-cobalt-blouse.jpg | Cobalt blue short-sleeve blouse | Museum Rotterdam | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) | [Commons](https://commons.wikimedia.org/wiki/File:Kobaltblauwe_blouse_met_korte_mouw,_objectnr_81595-C.JPG) |
+| top-white-blouse.jpg | White short-sleeve camp-collar blouse | Museum Rotterdam | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) | [Commons](https://commons.wikimedia.org/wiki/File:Witte_viscose_cotel%C3%A9_blouse,_%E2%80%9CNobela_Schr%C3%B6der%E2%80%9D,_objectnr_20053.JPG) |
+| top-sage-knit.jpg | Sage green short-sleeve knit top | Museum Rotterdam | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) | [Commons](https://commons.wikimedia.org/wiki/File:Grijsgroen_lamswollen_truitje_met_korte_mouwen_en_ronde_hals,_van_twinset,_objectnr_24230-1.JPG) |
 | top-green-turtleneck.jpg | Forest green ribbed turtleneck sweater | Museum Rotterdam | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) | [Commons](https://commons.wikimedia.org/wiki/File:Coltrui_van_donkergroene_wol_gebreid_in_patentsteek,_van_Dolf_Henkes,_objectnr_66534.JPG) |
 | top-oatmeal-sweater.jpg | Oatmeal knit turtleneck sweater | Joan Rocaguinard | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) | [Commons](https://commons.wikimedia.org/wiki/File:Jersei-coll-alt.jpg) |
 | bottom-blue-jeans.jpg | Mid-blue straight-leg jeans | Museum Rotterdam | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) | [Commons](https://commons.wikimedia.org/wiki/File:Donkerblauwe_spijkerbroek_met_oranje_sierstiksel,_Frou_Frou,_objectnr_73057.JPG) |
@@ -28,5 +30,5 @@ Files under CC BY-SA are redistributed under the same license (CC BY-SA, version
 
 `public/samples/looks/*.jpg` are virtual try-on results (Clothsy AI) of the AI-generated sample model wearing
 the garments above. They are adaptations of the garment photos and are shared under
-[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0), with the attributions above. The sample model
-(`people/ava.jpg`) was generated with FLUX.1-schnell (Apache-2.0) and is not a real person.
+[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0), with the attributions above. The sample models
+(`people/ava.jpg`, `marisol.jpg`, `nia.jpg`, `dev.jpg`) were generated with FLUX.1-schnell (Apache-2.0) and are not real people.

@@ -4,6 +4,24 @@
   "name": "Ava",
   "src": "/samples/people/ava.jpg",
   "created": "2026-12-05T11:45:00Z",
-  "note": "Ava is an AI-generated person (FLUX.1-schnell), not a real individual. Her sample-closet looks are pre-made, so they're free and instant."
+  "note": "AI-generated sample models (FLUX.1-schnell), not real people. Looks for the sample closet that were made in advance are free; others use live try-ons."
+ },
+ {
+  "key": "sample-marisol",
+  "name": "Marisol",
+  "src": "/samples/people/marisol.jpg",
+  "created": "2026-12-08T05:30:00Z"
+ },
+ {
+  "key": "sample-nia",
+  "name": "Nia",
+  "src": "/samples/people/nia.jpg",
+  "created": "2026-12-05T11:46:00Z"
+ },
+ {
+  "key": "sample-dev",
+  "name": "Dev",
+  "src": "/samples/people/dev.jpg",
+  "created": "2026-12-08T05:31:00Z"
  }
 ]

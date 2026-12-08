@@ -34,5 +34,131 @@
  "sample-ava|s-bottom-denim-skirt+s-top-black-tshirt+s-outer-olive-jacket": {
   "file": "/samples/looks/5c509d5af3428df6.jpg",
   "ms": 18055
+ },
+ "sample-ava|s-bottom-denim-skirt+s-top-black-tshirt+s-outer-acidwash-denim-jacket": {
+  "file": "/samples/looks/773ebacc7d3e8128.jpg",
+  "ms": 21215
+ },
+ "sample-ava|s-bottom-cobalt-skirt+s-top-black-tshirt+s-outer-olive-jacket": {
+  "file": "/samples/looks/cb30ad5ab7d5d804.jpg",
+  "ms": 17935
+ },
+ "sample-ava|s-bottom-black-trousers": {
+  "file": "/samples/looks/10729045b7dc6831.jpg",
+  "ms": 21092
+ },
+ "sample-ava|s-bottom-black-trousers+s-top-lightblue-shirt": {
+  "file": "/samples/looks/c588279aa4ec38f5.jpg",
+  "ms": 17850
+ },
+ "sample-ava|s-bottom-black-trousers+s-top-lightblue-shirt+s-outer-acidwash-denim-jacket": {
+  "file": "/samples/looks/a07d2b9c03ac6a11.jpg",
+  "ms": 24232
+ },
+ "sample-ava|s-bottom-cobalt-skirt+s-top-oatmeal-sweater+s-outer-brown-corduroy-blazer": {
+  "file": "/samples/looks/eda7d11d3dac67e6.jpg",
+  "ms": 18460
+ },
+ "sample-ava|s-bottom-navy-trousers": {
+  "file": "/samples/looks/03ecc248fc2110fb.jpg",
+  "ms": 23936
+ },
+ "sample-ava|s-bottom-navy-trousers+s-top-lightblue-shirt": {
+  "file": "/samples/looks/38ae698dd089a30c.jpg",
+  "ms": 12385
+ },
+ "sample-ava|s-dress-navy-shirtdress": {
+  "file": "/samples/looks/1047f37489d43309.jpg",
+  "ms": 17806
+ },
+ "sample-ava|s-dress-navy-shirtdress+s-outer-beige-trench": {
+  "file": "/samples/looks/b3021f85e9397f3f.jpg",
+  "ms": 17704
+ },
+ "sample-ava|s-dress-periwinkle-sleeveless": {
+  "file": "/samples/looks/9bcd681ef2a2d874.jpg",
+  "ms": 9416
+ },
+ "sample-ava|s-dress-periwinkle-sleeveless+s-outer-brown-corduroy-blazer": {
+  "file": "/samples/looks/30ef598a27ac5fd7.jpg",
+  "ms": 17757
+ },
+ "sample-ava|s-bottom-denim-skirt+s-top-sage-knit": {
+  "file": "/samples/looks/d6a783640856ef9d.jpg",
+  "ms": 30637,
+  "placement": {
+   "ok": false,
+   "why": "This top seems to have landed on the lower body."
+  },
+  "note": "Real Clothsy result kept on purpose: the engine rendered this top as a skirt (re-rolled once for the cobalt blouse, same result)."
+ },
+ "sample-marisol|s-bottom-blue-jeans": {
+  "file": "/samples/looks/24bf1343b5aa47ee.jpg",
+  "ms": 17532
+ },
+ "sample-marisol|s-bottom-blue-jeans+s-top-white-tshirt": {
+  "file": "/samples/looks/91ee9f24f36f2eb8.jpg",
+  "ms": 17818
+ },
+ "sample-marisol|s-bottom-blue-jeans+s-top-white-tshirt+s-outer-olive-jacket": {
+  "file": "/samples/looks/c7130c0633dc4a78.jpg",
+  "ms": 36389
+ },
+ "sample-marisol|s-dress-grey-shift": {
+  "file": "/samples/looks/cf3c4bf237e07ee5.jpg",
+  "ms": 24083
+ },
+ "sample-marisol|s-dress-grey-shift+s-outer-brown-corduroy-blazer": {
+  "file": "/samples/looks/90dfb274611c163a.jpg",
+  "ms": 24523
+ },
+ "sample-nia|s-bottom-black-trousers": {
+  "file": "/samples/looks/56e7a50aff781aa4.jpg",
+  "ms": 17596
+ },
+ "sample-nia|s-bottom-black-trousers+s-top-lightblue-shirt": {
+  "file": "/samples/looks/4e188aae7a6d7669.jpg",
+  "ms": 24284
+ },
+ "sample-nia|s-bottom-black-trousers+s-top-lightblue-shirt+s-outer-brown-corduroy-blazer": {
+  "file": "/samples/looks/8cc535b0af5e3fe2.jpg",
+  "ms": 18561
+ },
+ "sample-nia|s-bottom-cobalt-skirt": {
+  "file": "/samples/looks/6c9ec98c7b9623d3.jpg",
+  "ms": 22121
+ },
+ "sample-nia|s-bottom-cobalt-skirt+s-top-black-tshirt": {
+  "file": "/samples/looks/f3dd6bdd84c6c590.jpg",
+  "ms": 24824
+ },
+ "sample-dev|s-bottom-blue-jeans": {
+  "file": "/samples/looks/7266685c66e61921.jpg",
+  "ms": 27359
+ },
+ "sample-dev|s-bottom-blue-jeans+s-top-white-tshirt": {
+  "file": "/samples/looks/4e17c95b1c749233.jpg",
+  "ms": 17833
+ },
+ "sample-dev|s-bottom-blue-jeans+s-top-white-tshirt+s-outer-brown-corduroy-blazer": {
+  "file": "/samples/looks/9643d269e7f31f63.jpg",
+  "ms": 18271
+ },
+ "sample-dev|s-bottom-black-trousers": {
+  "file": "/samples/looks/217121e0e56c9979.jpg",
+  "ms": 21179
+ },
+ "sample-dev|s-bottom-black-trousers+s-top-lightblue-shirt": {
+  "file": "/samples/looks/e462273fea2bd3ad.jpg",
+  "ms": 15772
+ },
+ "sample-ava|s-bottom-black-trousers+s-top-cobalt-blouse": {
+  "file": "/samples/looks/a451d6a348c996fa.jpg",
+  "ms": 14901,
+  "placement": {
+   "ok": false,
+   "why": "This top seems to have landed on the lower body."
+  },
+  "note": "Real Clothsy result kept on purpose: the engine rendered this top as a skirt (re-rolled once for the cobalt blouse, same result)."
  }
 }

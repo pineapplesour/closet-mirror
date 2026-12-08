@@ -2,6 +2,7 @@
 // cap the long side at 1600 px (keeps uploads well under the 4 MB API limit),
 // and read a garment's dominant colour from a small copy.
 import { dominantColor, nameColor } from "./color.js";
+import { bandChange } from "./placement.js";
 
 export async function loadBitmap(blob) {
   if ("createImageBitmap" in window) {
@@ -63,13 +64,9 @@ async function grey(blob, w = 48, h = 64) {
   return out;
 }
 
-/** Mean pixel change in the torso band and the legs band between two full-length photos. */
+/** Torso and legs change between two full-length photos, measured inside the person's box (see placement.js). */
 export async function bodyBandChange(beforeBlob, afterBlob) {
-  const w = 48, [a, b] = await Promise.all([grey(beforeBlob), grey(afterBlob)]);
-  const band = (y0, y1) => {
-    let s = 0, n = 0;
-    for (let y = y0; y < y1; y++) for (let x = 0; x < w; x++) { s += Math.abs(a[y * w + x] - b[y * w + x]); n++; }
-    return s / n;
-  };
-  return { upper: band(10, 30), lower: band(34, 58) };
+  const [a, b] = await Promise.all([grey(beforeBlob), grey(afterBlob)]);
+  const { upper, lower } = bandChange(a, b, 48, 64);
+  return { upper, lower };
 }

@@ -12,6 +12,7 @@ const ok = (data, status = 200, headers = {}) => new Response(JSON.stringify(dat
 globalThis.fetch = async (url, init = {}) => {
   const u = String(url);
   if (u.endsWith("/samples/looks.json")) return ok(api.looks);
+  if (u.includes("/samples/looks/")) return new Response(new Blob(["img"]));
   if (u === "/api/images") { api.uploads++; return ok({ id: `img_up${api.uploads}`, expiresAt: new Date(Date.now() + 864e5).toISOString() }, 201); }
   if (u === "/api/tryons") {
     const body = JSON.parse(init.body);
@@ -103,4 +104,17 @@ test("pre-made sample looks are used instead of a paid try-on", async () => {
   const fresh = await import("../src/lib/chain.js?fresh");
   assert.equal(await fresh.costOf(sample, [jeans]), 0);
   assert.equal(await fresh.costOf(sample, [jeans, tee]), 1);
+});
+
+test("a pre-made sample marked misplaced is flagged; Retry runs it live, Looks fine keeps it", async () => {
+  reset();
+  const sample = { key: "sample-y", blob: new Blob(["s"]), consent: true, consentAt: "2026-12-05T00:00:00Z" };
+  api.looks = { "sample-y|jeans": { file: "/samples/looks/b.jpg", ms: 1000, placement: { ok: false, why: "This top seems to have landed on the lower body." } } };
+  const m = await import("../src/lib/chain.js?flagged");
+  await assert.rejects(m.runChain({ person: sample, items: [jeans] }), (e) => e.code === "PLACEMENT" && e.cacheKey === "sample-y|jeans");
+  assert.equal(api.starts.length, 0);
+  await m.retryStep("sample-y|jeans");
+  assert.equal(await m.costOf(sample, [jeans]), 1);
+  await m.runChain({ person: sample, items: [jeans] });
+  assert.equal(api.starts.length, 1, "retry ran live");
 });

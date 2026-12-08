@@ -1,19 +1,5 @@
 [
  {
-  "id": "s-top-cobalt-blouse",
-  "title": "Cobalt blue short-sleeve blouse",
-  "category": "top",
-  "rgb": [
-   40,
-   80,
-   180
-  ],
-  "warmth": 1,
-  "formality": 2,
-  "src": "/samples/garments/top-cobalt-blouse.jpg",
-  "price": 39
- },
- {
   "id": "s-bottom-navy-trousers",
   "title": "Navy straight-leg trousers",
   "category": "bottom",
@@ -54,5 +40,47 @@
   "formality": 2,
   "src": "/samples/garments/dress-periwinkle-sleeveless.jpg",
   "price": 85
+ },
+ {
+  "id": "s-top-white-blouse",
+  "title": "White short-sleeve camp-collar blouse",
+  "category": "top",
+  "rgb": [
+   236,
+   235,
+   228
+  ],
+  "warmth": 1,
+  "formality": 2,
+  "src": "/samples/garments/top-white-blouse.jpg",
+  "price": 49
+ },
+ {
+  "id": "s-top-sage-knit",
+  "title": "Sage green short-sleeve knit top",
+  "category": "top",
+  "rgb": [
+   146,
+   150,
+   122
+  ],
+  "warmth": 2,
+  "formality": 1,
+  "src": "/samples/garments/top-sage-knit.jpg",
+  "price": 45
+ },
+ {
+  "id": "s-top-cobalt-blouse",
+  "title": "Cobalt blue short-sleeve blouse",
+  "category": "top",
+  "rgb": [
+   40,
+   80,
+   180
+  ],
+  "warmth": 1,
+  "formality": 2,
+  "src": "/samples/garments/top-cobalt-blouse.jpg",
+  "price": 39
  }
 ]

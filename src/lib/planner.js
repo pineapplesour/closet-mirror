@@ -167,18 +167,26 @@ export function analyzeCandidate(closet, candidate, { price } = {}) {
     .sort((a, b) => b.score - a.score)[0] || null;
 
   const unlocked = good.length;
+  // The bar: a new piece should earn its place at least as well as a typical piece of the same
+  // type you already own (median number of outfits each of them is part of). That scales with
+  // the closet - 3 outfits is a lot in a 6-piece closet and very little in a 40-piece one.
+  const typical = typicalOutfitsPerPiece(closet, candidate.category);
+  const kind = { top: "top", bottom: "bottom", dress: "dress", outer: "layer" }[candidate.category] || "piece";
+  const noun = (n) => (candidate.category === "outer" ? `outfit${n === 1 ? "" : "s"} it layers over` : `new outfit${n === 1 ? "" : "s"}`);
   let verdict, tone;
   if (duplicates.length && duplicates[0].dE < 10) {
-    verdict = `You already own something very close: ${duplicates[0].item.title}.`;
+    verdict = `You already own a ${kind} in almost the same colour: ${duplicates[0].item.title.toLowerCase()}. It adds outfits on paper, but mostly the ones you can already make.`;
     tone = "skip";
   } else if (unlocked === 0) {
     verdict = "Nothing in your closet pairs well with it yet.";
     tone = "skip";
-  } else if (unlocked < 3) {
-    verdict = `Only ${unlocked} outfit${unlocked > 1 ? "s" : ""} with what you own. Think twice.`;
+  } else if (typical.n && unlocked < typical.median) {
+    verdict = `${unlocked} ${noun(unlocked)} - fewer than a typical ${kind} you own (${typical.median}). Think twice.`;
     tone = "maybe";
   } else {
-    verdict = `Works with ${partners.size} pieces you own: ${unlocked} new outfits.`;
+    verdict = typical.n
+      ? `${unlocked} ${noun(unlocked)} - at least as many as a typical ${kind} you own (${typical.median}).`
+      : `${unlocked} ${noun(unlocked)} with what you own.`;
     tone = "buy";
   }
   const p = price ?? candidate.price;
@@ -190,9 +198,24 @@ export function analyzeCandidate(closet, candidate, { price } = {}) {
     duplicates,
     bestNew,
     costPerOutfit: p && unlocked ? p / unlocked : null,
+    typical,
     verdict,
     tone,
   };
+}
+
+/**
+ * Median number of good outfits each owned piece of this category is part of (all pieces if
+ * fewer than two of that category). The yardstick for "is this new piece pulling its weight?".
+ */
+export function typicalOutfitsPerPiece(closet, category) {
+  const same = closet.filter((i) => i.category === category);
+  const pool = same.length >= 2 ? same : closet;
+  const counts = pool.map((it) => countable(closet, it).filter((c) => c.includes(it)).filter(works).length).sort((a, b) => a - b);
+  if (!counts.length) return { median: 0, n: 0, sameCategory: false };
+  const m = counts.length >> 1;
+  const median = counts.length % 2 ? counts[m] : Math.round((counts[m - 1] + counts[m]) / 2);
+  return { median, n: counts.length, sameCategory: pool === same };
 }
 
 /**
@@ -243,10 +266,13 @@ export function layerOrder(items) {
  * before/after images (see bodyBandChange). Catches the occasional result where the engine
  * reads a top as a skirt.
  */
+const MARGIN = 1.5;
 export function placementVerdict(category, { upper, lower }) {
   if (Math.max(upper, lower) < 2) return { ok: false, why: "The garment doesn't seem to have changed the photo." };
-  if (category === "top" && lower > upper) return { ok: false, why: "This top seems to have landed on the lower body." };
+  // Flag only a clear miss (1.5x): a white tee over a white tee, or black trousers over black leggings,
+  // changes both bands a little and must not be flagged (measured: tools/placement-check-data.md).
+  if (category === "top" && lower > MARGIN * upper) return { ok: false, why: "This top seems to have landed on the lower body." };
   if (category === "outer" && upper < 3) return { ok: false, why: "The jacket doesn't seem to show on the upper body." };
-  if (category === "bottom" && upper > lower) return { ok: false, why: "These seem to have changed the upper body instead of the legs." };
+  if (category === "bottom" && upper > MARGIN * lower) return { ok: false, why: "These seem to have changed the upper body instead of the legs." };
   return { ok: true };
 }

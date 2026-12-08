@@ -49,7 +49,7 @@ export async function runChain({ person, items, onStep = () => {}, signal }) {
   const live = [];
   for (let i = 0; i < order.length; i++) {
     const k = `${person.key}|${order.slice(0, i + 1).map((x) => x.id).join("+")}`;
-    if (!(await db.get("steps", k))?.blob && !samples0[k]) live.push(i);
+    if (!(await db.get("steps", k))?.blob && !(samples0[k] && !(await db.getKV(`skipSample:${k}`, false)))) live.push(i);
   }
   if (live.length) {
     onStep({ index: live[0], total: order.length, item: order[live[0]], state: "uploading" });
@@ -78,11 +78,17 @@ export async function runChain({ person, items, onStep = () => {}, signal }) {
 
     // 2) Pre-made sample look (sample model + sample closet), served from this site.
     const samples = await sampleLooks();
-    if (samples[cacheKey]) {
+    if (samples[cacheKey] && !(await db.getKV(`skipSample:${cacheKey}`, false))) {
       const url = new URL(samples[cacheKey].file, location.origin).toString();
       const blob = await fetch(url).then((r) => r.blob());
-      step = { id: cacheKey, blob, resultUrl: url, urlExpires: "9999-12-31T00:00:00Z", ms: samples[cacheKey].ms ?? null, at: new Date().toISOString(), sample: true };
+      // Some pre-made results are real misplacements, kept so the placement check can be seen without spending a credit.
+      const placement = samples[cacheKey].placement || { ok: true };
+      step = { id: cacheKey, blob, resultUrl: url, urlExpires: "9999-12-31T00:00:00Z", ms: samples[cacheKey].ms ?? null, at: new Date().toISOString(), sample: true, placement };
       await db.put("steps", step);
+      if (!placement.ok) {
+        onStep({ index: i, total: order.length, item, state: "suspect", step });
+        throw placementError(step, cacheKey);
+      }
       steps.push(step);
       onStep({ index: i, total: order.length, item, state: "cached", step });
       prev = step;
@@ -158,6 +164,7 @@ function placementError(step, cacheKey) {
 export async function retryStep(cacheKey) {
   const attemptKey = `attempt:${cacheKey}`;
   await db.setKV(attemptKey, ((await db.getKV(attemptKey, 0)) || 0) + 1);
+  await db.setKV(`skipSample:${cacheKey}`, true); // a retried pre-made step runs live
   await db.del("steps", cacheKey);
 }
 
@@ -175,7 +182,7 @@ export async function costOf(person, items) {
   for (let i = 0; i < order.length; i++) {
     const key = `${person.key}|${order.slice(0, i + 1).map((x) => x.id).join("+")}`;
     const s = await db.get("steps", key);
-    if (!s?.blob && !samples[key]) n++;
+    if (!s?.blob && !(samples[key] && !(await db.getKV(`skipSample:${key}`, false)))) n++;
   }
   return n;
 }

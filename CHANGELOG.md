@@ -10,4 +10,14 @@ Dates are KST. The submission period opened on 8 December 2026 (09:00 UTC).
 - Cloudflare Pages deployment with per-visitor and per-day live try-on limits.
 
 ## During the submission period (from 8 December 2026)
-- _Entries added as work continues._
+
+### 8 December 2026
+- **Judge access and a reserved credit pool.** Public live try-ons now stop when the account is down to 40 credits; a judge code (sent as `X-Judge-Code`, or opened with `?judge=` in the test link) skips the public limits and can use that reserve. Public limits: 4 per visitor and 8 in total per UTC day (`functions/_lib/server.js`).
+- **Server logic split out and tested.** Routing, consent record check, idempotent counting and both credit pools moved from the Pages Function into `functions/_lib/server.js`; `test/server.test.js` covers consent refusal, malformed keys, retries counted once, per-visitor/daily caps, judge reserve, hard floor, `Retry-After` pass-through and the result-proxy allow-list.
+- **Chained try-on tested.** `test/chain.test.js` runs `runChain` against an in-memory IndexedDB and a fake API: layer order, each result fed into the next step, one shared paid step for sibling outfits, stable idempotency keys across a 503 retry, a fresh key after a failed try-on, and the upload fallback after `IMAGE_DOWNLOAD_FAILED`.
+- **Placement check measured inside the person's box.** The torso and leg bands are now fractions of the person's bounding box (found against the background colour) instead of fixed rows of the frame, so the check also works on wide or off-centre photos (`src/lib/placement.js`, `test/placement.test.js`, measured in `tools/placement-check-data.md`).
+- **"Buy?" threshold tied to the closet.** A new piece is "worth it" when it adds at least as many good outfits as the median piece of the same type you already own (`typicalOutfitsPerPiece`), instead of a fixed "3 outfits". The verdict shows that yardstick.
+- **Sample shop shows "no" too.** Added a sage knit (adds fewer outfits than a typical top: "think twice") and a white blouse (same colour as a white tee you own: "skip").
+- **Sample closet photos.** The jeans and denim skirt were cut off their black backdrop and dress form onto white.
+- **More sample models and looks.** Three more AI-generated sample models (different body types, skin tones, a man) and pre-made looks for each, plus complete three-piece looks and the best look for every shop item on Ava.
+- **Sources in the app.** Me → Sources credits Clothsy AI, the AI-generated sample models, Wikimedia Commons photos and Open-Meteo; Today credits Open-Meteo when live weather is used.

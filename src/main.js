@@ -108,6 +108,7 @@ function viewToday() {
       <div style="flex:1">
         <div class="spread"><span class="temp">${Math.round(c.tempC)}°C</span>
           <button class="btn xs ghost" data-act="locate">${c.place ? "📍 " + esc(c.place) : "Use my weather"}</button></div>
+        ${c.place ? `<div class="muted" style="font-size:11px">Weather data by <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a></div>` : ""}
         <input type="range" min="-10" max="35" step="1" value="${c.tempC}" data-ctx="tempC" aria-label="Temperature" />
       </div>
     </div>
@@ -237,6 +238,15 @@ function viewMe() {
     <h3>Privacy</h3>
     <p class="muted" style="margin:6px 0 12px">Closet photos, your photo, looks and wear history live in this browser only. Photos sent for a try-on go to Clothsy AI, which deletes uploaded files within 35 days. Never use photos of anyone under 18 or anyone who hasn't agreed.</p>
     <button class="btn ghost" data-act="wipe">Delete everything on this device</button>
+  </div>
+  <div class="section">
+    <h3>Sources</h3>
+    <ul class="reasons">
+      <li>Try-on images: Clothsy AI. Each result is AI-generated and carries the service's AI label.</li>
+      <li>Sample models (Ava, Marisol, Nia, Dev) are AI-generated with FLUX.1-schnell. They are not real people.</li>
+      <li>Sample garment photos: Wikimedia Commons, mostly Museum Rotterdam (CC BY-SA). <a href="/samples/ATTRIBUTION.md" target="_blank" rel="noopener">Full credits</a></li>
+      <li>Weather: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (CC BY 4.0), only when you tap "Use my weather".</li>
+    </ul>
   </div>`;
 }
 
@@ -272,9 +282,10 @@ async function addItemSheet(category = "top", existing = null, { candidate = fal
     if (!f) return;
     blob = (await prepareJpeg(f)).blob;
   }
-  const color = existing?.color || (await garmentColor(blob));
+  // Sample-shop items carry their catalogue colour; anything uploaded is read from the photo.
+  const color = existing?.color || (preset.rgb ? { rgb: preset.rgb, ...nameColor(preset.rgb) } : await garmentColor(blob));
   const it = existing ? { ...existing } : {
-    id: "it-" + (await sha16(blob)), title: preset.title || "", category: preset.category || category, color,
+    id: preset.id || "it-" + (await sha16(blob)), title: preset.title || "", category: preset.category || category, color,
     warmth: preset.warmth || 2, formality: preset.formality || 1, price: preset.price || null, blob, wears: [], added: today(),
   };
   const opts = (name, labels, val, offset = 1) => `<div class="seg" role="group">${labels.map((l, i) => `<button type="button" data-f="${name}" data-v="${i + offset}" aria-pressed="${val === i + offset}">${l}</button>`).join("")}</div>`;
@@ -385,7 +396,7 @@ async function useSampleModel() {
   if (!models.length) return toast("No sample model available.");
   const pick = await new Promise((resolve) => {
     sheet(`<h2>Sample models</h2><p class="muted" style="margin:6px 0 14px">${esc(models[0].note || "")}</p>
-      <div class="looks">${models.map((m, i) => `<button class="look" data-m="${i}"><img src="${esc(m.src)}" alt="${esc(m.name)}"/><div class="cap">${esc(m.name)}</div></button>`).join("")}</div>`, (root, close) => {
+      <div class="looks">${models.map((m, i) => `<button class="look" data-m="${i}"><img src="${esc(m.src)}" alt="${esc(m.name)}, AI-generated sample model"/><div class="cap"><span class="badge ai">AI</span> ${esc(m.name)}</div></button>`).join("")}</div>`, (root, close) => {
       root.addEventListener("click", (e) => { const t = e.target.closest("[data-m]"); if (t) { close(); resolve(models[+t.dataset.m]); } });
     });
   });

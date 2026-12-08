@@ -82,7 +82,7 @@ def main():
                 personRef = {"personImageId": upload(prev[1])}
             # new key whenever the garment photo changes, so a fixed photo isn't answered from the old try-on
             gsha = hashlib.sha256(open(os.path.join(PUB, it["src"].lstrip("/")), "rb").read()).hexdigest()[:12]
-            idem = "pre-" + hashlib.sha256((key + gsha + str(prev)).encode()).hexdigest()[:40]
+            idem = "pre-" + hashlib.sha256((key + gsha + str(prev) + os.environ.get("IDEM_SALT", "")).encode()).hexdigest()[:40]  # IDEM_SALT: deliberate re-roll of a bad result
             t0 = time.time()
             st, d = req("POST", "/tryons", body={**personRef, "garmentImageId": garment_ids[it["id"]], "title": it["title"], "consent": True}, headers={"Idempotency-Key": idem})
             if st != 202:
