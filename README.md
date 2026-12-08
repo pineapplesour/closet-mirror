@@ -8,7 +8,7 @@ buying, and shows any outfit on you with the [Clothsy AI try-on API](https://clo
 layered garment by garment, so you see a whole look, not one item at a time.
 
 - Live demo: https://closet-mirror.pages.dev (free, no login; open it on a phone or a narrow browser window)
-- Demo video: _added at submission_
+- Demo video: https://youtu.be/5qHpRwYNjIk
 
 ## The problem
 
