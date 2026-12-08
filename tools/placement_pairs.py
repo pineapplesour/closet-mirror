@@ -65,7 +65,7 @@ def main():
     json.dump(out, sys.stdout)
 
 
-# Steps a person looked at and judged wrong (garment on the wrong body part). Filled in by hand
+# Steps we looked at and judged wrong (garment on the wrong body part). Filled in by hand
 # after looking at every result; see tools/placement-check-data.md.
 MISPLACED = set(json.loads(os.environ.get("MISPLACED", "[]")))
 

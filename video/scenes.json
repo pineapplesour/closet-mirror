@@ -1,0 +1,50 @@
+[
+ {
+  "id": "title",
+  "say": "Closet Mirror. Wear what you own, and try on only what you're missing. A mobile web app for the Styling and Wardrobe track, built on the Clothsy AI try-on API."
+ },
+ {
+  "id": "today",
+  "say": "I load the sample closet: fourteen real garment photos. Today ranks outfits from what I own for the weather, the occasion, colour harmony, and what I haven't worn lately. Each one gets a plain grade and says why."
+ },
+ {
+  "id": "layer",
+  "say": "See it on me. The Clothsy API dresses a person in one garment per call, so Closet Mirror builds the whole outfit in layers: skirt, then T-shirt, then jacket. Each finished result URL goes back in as the next person image."
+ },
+ {
+  "id": "checks",
+  "say": "After every layer, two checks run in the browser. Did the garment land on the right part of the body? And did it keep the colour of its photo? This look was made in advance, so it costs nothing."
+ },
+ {
+  "id": "live",
+  "say": "Now a live one: the denim skirt with the green turtleneck. The skirt layer is already made, so only one try-on is paid. On the right you can see the real API calls: upload the photos, start the try-on with an idempotency key, then poll until it's done."
+ },
+ {
+  "id": "livedone",
+  "say": "Each layer is timed on screen; across forty-five layers our median is under twenty seconds. The result keeps Clothsy's AI label and is marked as AI-generated."
+ },
+ {
+  "id": "buy",
+  "say": "Buy? Before checking out, I pick a trench coat. It layers over seventeen outfits I can already make, more than a typical jacket I own, so the verdict is buy. One tap shows it on me with my own dress."
+ },
+ {
+  "id": "skip",
+  "say": "This black T-shirt, photographed on a hanger, is a skip: I already own a T-shirt like it in almost the same colour. A white blouse would not count as a duplicate, because it's a different kind of top."
+ },
+ {
+  "id": "flag",
+  "say": "Sometimes the engine reads a short-sleeve knit as a skirt. The placement check catches it and offers retry or keep, instead of silently layering on a broken image."
+ },
+ {
+  "id": "me",
+  "say": "Everything stays on the device. Your own photo needs an explicit adult-consent step before anything is uploaded. Or use one of four AI-generated sample models, and one tap deletes it all."
+ },
+ {
+  "id": "api",
+  "say": "Under the hood: uploads are reused for twenty-four hours, every layer is cached and shared between outfits, retries reuse the idempotency key and respect Retry-After, and the key never leaves the server. Both checks were tuned on thirty-eight real results and then held up on seven new ones."
+ },
+ {
+  "id": "close",
+  "say": "Closet Mirror. Wear what you own. Try on only what you're missing. Live at closet-mirror dot pages dot dev."
+ }
+]

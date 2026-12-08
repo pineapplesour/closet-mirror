@@ -42,11 +42,11 @@ were corrected:
 | Cobalt blue short-sleeve blouse | cobalt #2850b4 | cobalt #173b8b | 10.9 | unchanged |
 
 The navy trousers stay "navy": the photo is a very dark navy that the colour reader rounds to black, and
-a person calls them navy. Their photo colour is still what the colour check uses.
+to the eye they are navy. Their photo colour is still what the colour check uses.
 
 How the numbers below were made: `tools/color_pairs.py` turns every pre-made sample step into a
-before/after pair; `tools/color-eval.mjs` runs the app's own JavaScript on them. "Same colour (person)?"
-is a person's judgement after looking at each result next to its garment photo (all 42 kept the colour;
+before/after pair; `tools/color-eval.mjs` runs the app's own JavaScript on them. "Same colour (by eye)?"
+is our judgement after looking at each result next to its garment photo (all 42 kept the colour;
 the three steps where the engine put a top on the legs are left out, the placement check already flags
 them). Because no real result changed colour, the script also recolours the changed pixels of every real
 result (hue turned 45, 90 and 180 degrees in Lab; for near-neutral garments, lightness moved 35 and a tint
@@ -63,7 +63,7 @@ Six of these results (the pre-made looks added on 8 December after the limit was
 to the check: all six kept their colour and passed, including the T-shirt photographed in front of a
 wardrobe.
 
-| Step (person · garments so far) | Garment photo colour | Closest worn colour found | Difference | Same colour (person)? | Check |
+| Step (person · garments so far) | Garment photo colour | Closest worn colour found | Difference | Same colour (by eye)? | Check |
 | --- | --- | --- | ---: | --- | --- |
 | sample-ava · s-bottom-black-trousers | black #0d0d0d | black #1b1b1a | 3 | yes | same |
 | sample-ava · s-bottom-black-trousers+s-top-lightblue-shirt | light grey #b7becb | light denim #a8adbc | 3.3 | yes | same |
@@ -108,6 +108,6 @@ wardrobe.
 | sample-nia · s-bottom-cobalt-skirt | cobalt #112d83 | purple #09206e | 5 | yes | same |
 | sample-nia · s-bottom-cobalt-skirt+s-top-black-tshirt | black #1f1f1f | black #18161b | 4.4 | yes | same |
 
-Limit 15. Real results: 42/42 verdicts agree with a person (0 false alarms, 0 missed); 0 changed too little to tell.
+Limit 15. Real results: 42/42 verdicts agree with the by-eye judgement (0 false alarms, 0 missed); 0 changed too little to tell.
 Simulated recolours caught (hue turned; neutrals get lightness +-35 and a tint instead): 45° 37/42, 90° 42/42, 180° 42/42.
 Largest difference on a real result: 9

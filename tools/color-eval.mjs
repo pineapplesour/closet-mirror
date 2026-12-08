@@ -1,7 +1,7 @@
 // Runs the app's own colour check (src/lib/colorcheck.js) on the pairs from tools/color_pairs.py and
 // prints markdown tables.
 // 1) Real results: compared with the garment photo's colour (the same colour reading the app does on
-//    upload, src/lib/color.js dominantColor). A person looked at every result; the DIFFERENT env var lists
+//    upload, src/lib/color.js dominantColor). We looked at every result; the DIFFERENT env var lists
 //    steps judged to have come out in another colour.
 // 2) Simulated recolours: none of the real results changed colour, so to see whether the check catches
 //    a recolour at all, the changed pixels of each real result are recoloured (hue turned 90 and 180
@@ -53,9 +53,9 @@ for (const p of pairs) {
     sim[mode][0]++; if (s.known && !s.ok) sim[mode][1]++;
   }
 }
-console.log("| Step (person · garments so far) | Garment photo colour | Closest worn colour found | Difference | Same colour (person)? | Check |");
+console.log("| Step (person · garments so far) | Garment photo colour | Closest worn colour found | Difference | Same colour (by eye)? | Check |");
 console.log("| --- | --- | --- | ---: | --- | --- |");
 console.log(rows.join("\n"));
-console.log(`\nLimit ${limit}. Real results: ${agree}/${n} verdicts agree with a person (${fp} false alarms, ${fn} missed); ${unknown} changed too little to tell.`);
+console.log(`\nLimit ${limit}. Real results: ${agree}/${n} verdicts agree with the by-eye judgement (${fp} false alarms, ${fn} missed); ${unknown} changed too little to tell.`);
 console.log(`Simulated recolours caught (hue turned; neutrals get lightness +-35 and a tint instead): ${Object.entries(sim).map(([m, [t, c]]) => `${m}° ${c}/${t}`).join(", ")}.`);
 console.log(`Largest difference on a real result: ${Math.max(...rows.map((r) => Number(r.split(" | ")[3])))}`);

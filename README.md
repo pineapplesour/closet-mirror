@@ -165,7 +165,9 @@ two outfits each, up to three layers. Three of them are real misplacements kept 
 Closet Mirror was started on 5 December 2026, after registration for HackTheFashion Global'26 opened and
 before the submission period began (8 December, 09:00 UTC). A first working version, and the 8 December
 morning changes, existed before that time; what changed after that date is listed in [CHANGELOG.md](CHANGELOG.md) and visible in the
-commit history. Built by a student at Yonsei University.
+commit history. Built by a student at Yonsei University, with an AI coding assistant (Claude) writing much
+of the code, the measurement scripts and the text; results were checked by looking at every image. The demo
+video's narration is synthetic.
 
 ## Licence
 

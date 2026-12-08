@@ -7,8 +7,8 @@ legs band (52-92 %). It flags a top or jacket that changed the legs at least 1.5
 or skirts that changed the torso 1.5x more than the legs, and layers that changed almost nothing.
 
 How the numbers below were made: `tools/placement_pairs.py` turns every pre-made sample step into a
-before/after pair, and `tools/placement-eval.mjs` runs the app's own JavaScript on them. "Placed right?" is a
-person's judgement after looking at each result. To test framings real phone photos have, each pair was also
+before/after pair, and `tools/placement-eval.mjs` runs the app's own JavaScript on them. "Placed right?" is
+our judgement after looking at each result. To test framings real phone photos have, each pair was also
 transformed the same way before and after: a wide shot (person at 60 % size, centred) and an off-centre shot
 (person at 75 % size, bottom-right). "Fixed rows" is the 5-7 December version (rows 10-30 / 34-58 of the
 frame), scored with the same rules.
@@ -20,7 +20,7 @@ MISPLACED='["sample-ava|s-bottom-denim-skirt+s-top-sage-knit","sample-ava|s-bott
 
 **Held-out check (8 December 2026, during the submission period).** The 1.5x margin and the bands were set
 on the first 38 steps. Seven more steps were made afterwards (pre-made looks for the corrected sample
-catalogue). A person judged one of them misplaced (the white camp-collar blouse, rendered as a white skirt
+catalogue). Looking at them, one was misplaced (the white camp-collar blouse, rendered as a white skirt
 over the cobalt skirt); the check flagged exactly that one and passed the other six, in all three framings.
 That includes a garment photo that keeps its background (black T-shirt on a hanger in front of a wardrobe),
 which the engine dressed correctly.

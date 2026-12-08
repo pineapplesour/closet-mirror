@@ -18,7 +18,7 @@ for (const p of pairs) {
   const now = bandChange(p.before, p.after, W, H);
   const old = fixedRows(p.before, p.after);
   const vNow = placementVerdict(p.category, now), vOld = placementVerdict(p.category, old);
-  const right = (v) => v.ok !== p.misplaced; // flagged exactly when a person judged it misplaced
+  const right = (v) => v.ok !== p.misplaced; // flagged exactly when it was judged misplaced by eye
   const t = (tally[p.framing] ||= { n: 0, now: 0, old: 0 });
   t.n++; t.now += right(vNow); t.old += right(vOld);
   if (p.framing === "as-made") rows.push(`| ${p.key.replace("|", " · ")} | ${p.category} | ${now.upper.toFixed(1)} | ${now.lower.toFixed(1)} | ${p.misplaced ? "**no**" : "yes"} | ${vNow.ok ? "pass" : "**flagged**"} | ${vOld.ok ? "pass" : "flagged"} |`);

@@ -4,7 +4,7 @@ Sample-closet photos are cut out onto white. Real users photograph clothes on a 
 wardrobe. This set checks the colour reading (`dominantColor` in `src/lib/color.js`, run on a 64 px copy like
 the app does) on 29 Wikimedia Commons photos that keep their background: the original, uncut photos of the 20
 sample garments (studio greys, black backdrops, dress forms) and 9 everyday photos (T-shirts on hangers in
-front of wardrobes and doors, a store rail, a sweater on carpet, a robe on a door). A person wrote down the
+front of wardrobes and doors, a store rail, a sweater on carpet, a robe on a door). We looked at each photo and wrote down the
 colour names they would accept for each garment (`tools/photo-colour-set.json`). Two Commons results that show
 no single garment (a full clothes rail, an empty hanger) were left out.
 

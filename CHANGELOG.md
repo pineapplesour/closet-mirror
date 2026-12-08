@@ -24,22 +24,30 @@ Times are UTC unless marked. The submission period opened on 8 December 2026 at 
 
 ## During the submission period (from 8 December 2026, 09:00 UTC)
 
-### 8 December 2026, 09:15-09:30 UTC
+Times below are commit times (UTC); each entry lists what that commit contains. Work started at 09:15 UTC.
+
+### 8 December 2026, commit 0fc8bc5 (09:21 UTC)
 - **Colour check after every try-on step.** `src/lib/colorcheck.js` finds the garment as worn (pixels that changed in the body band where it belongs, three colour clusters) and compares it with the colour read from the garment photo, lightness counting half. Over the limit, the step shows both swatches and "colour came out different"; it never blocks. Runs on live, saved and pre-made steps (`src/lib/chain.js`, `test/colorcheck.test.js`).
-- **Measured on all 36 real results, plus simulated recolours** (`tools/color_pairs.py`, `tools/color-eval.mjs`, `tools/color-check-data.md`): 36/36 agree with a person; recolours of 90 and 180 degrees caught 36/36, 45 degrees 31/36. The limit was tuned on the same results; stated in the doc.
+- **Measured on all 36 real results then available, plus simulated recolours** (`tools/color_pairs.py`, `tools/color-eval.mjs`, `tools/color-check-data.md`): 36/36 agree with our by-eye judgement; recolours of 90 and 180 degrees caught 36/36, 45 degrees 31/36. The limit was tuned on the same results; stated in the doc.
 - **Sample catalogue colours corrected.** The first version of the check (against catalogue colours) flagged 12 of 36 results; every one turned out to be a hand-typed catalogue colour that didn't match its photo, not an engine error. Items now carry `photoRgb` (read from the photo); four names/colours were fixed: oatmeal → heather khaki sweater, olive → taupe chore jacket, periwinkle → indigo dress, brown blazer colour darkened to match.
 
-### 8 December 2026, 09:30-09:30 UTC
+### 8 December 2026, commit 575f882 (09:22 UTC)
 - **Outfit grade instead of "% match".** Each factor (colours, weather, occasion, not worn lately) is good, fair or weak and the card shows the grade that follows (Great / Good / OK / Stretch) with the factor checks; suggestions are listed in grade order (`gradeOutfit`, `src/lib/planner.js`).
-- **Colour reading on ordinary photos measured.** 29 Commons photos with their backgrounds (studio greys, dress forms, doors, wardrobes, hangers), names a person would accept written down per photo (`tools/photo-colour-set.json`, `tools/photo-colour-eval.mjs`, `tools/color-photo-data.md`). First reading right 23/29 before, 24/29 now; the right colour is among the one-tap choices 26/29.
+
+### 8 December 2026, commit 30b4bc3 (09:30 UTC)
+- **Colour reading on ordinary photos measured.** 29 Commons photos with their backgrounds (studio greys, dress forms, doors, wardrobes, hangers), acceptable colour names written down per photo (`tools/photo-colour-set.json`, `tools/photo-colour-eval.mjs`, `tools/color-photo-data.md`). First reading right 23/29 before, 24/29 now; the right colour is among the one-tap choices 26/29.
 - **Background with several colours** is masked (every border colour covering 8 %), the garment cluster is centre-weighted, "raspberry" added to the colour names.
 - **One-tap colour choices when adding a piece** ("Or one of these from the photo"); a pick also becomes the colour the try-on colour check uses.
 - **"Buy?" duplicates need the same kind of garment.** Tops are T-shirt / shirt or blouse / knit, bottoms trousers / skirt, layers jacket / coat / blazer (read from the name, settable when adding a piece), and dress level at most one step apart. A white blouse is no longer a "duplicate" of a white T-shirt.
 - **New "skip" example in the sample shop:** a black T-shirt photographed on a hanger in front of a wardrobe (background kept, like a phone photo), which duplicates the black T-shirt in the sample closet.
 
-### 8 December 2026, 09:40-09:36 UTC
+### 8 December 2026, commit a73b45b (09:36 UTC)
 - **7 more pre-made looks** (7 credits) for the suggestions the corrected catalogue now makes and for the new shop items. One of them, the white blouse, came out as a white skirt: kept and marked as the third real misplacement. These 7 were made after the placement margin and the colour limit were fixed, so they are a small held-out check: placement 7/7 judged right (the misplacement flagged), colour 6/6 passed.
 - **The engine handled a garment photo with its background** (the black T-shirt on a hanger in front of a wardrobe).
-- **Output licence note.** Clothsy AI's published API docs and privacy policy (checked today) don't claim rights in results and we found no separate terms; `public/samples/ATTRIBUTION.md` now says the pre-made looks are CC BY-SA "as far as we hold rights in them", because of the source photos' share-alike terms.
+- **Output licence note.** Clothsy AI's published API docs and privacy policy (checked that day) don't claim rights in results and we found no separate terms; `public/samples/ATTRIBUTION.md` now says the pre-made looks are CC BY-SA "as far as we hold rights in them", because of the source photos' share-alike terms.
 - README: measured tables updated (45 steps, colour check, colour reading on photos with backgrounds), 40 tests.
 
+### 8 December 2026, after a73b45b (this commit)
+- **Demo video** recorded from the live site with the scripts in `video/` (`record.py` drives the app in a phone-sized frame and logs every `/api` call; `remux.py` adds narration and subtitles). Two takes, one live try-on each (2 credits); the second take is used, uncut.
+- README: note on how the project was built (AI coding assistant, every result image checked by eye, synthetic narration).
+- `tools/`: wording of the measurement notes (judged "by eye", not by a separate person).

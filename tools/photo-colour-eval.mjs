@@ -1,5 +1,5 @@
 // Colour reading on ordinary photos (garment + background), with the app's own src/lib/color.js.
-// A person named the acceptable colour names for each photo (tools/photo-colour-set.json, "accept").
+// We named the acceptable colour names for each photo (tools/photo-colour-set.json, "accept").
 // usage: python3 tools/photo_colour_px.py /tmp/photo-set | node tools/photo-colour-eval.mjs
 import { readFileSync } from "node:fs";
 import { dominantColor, nameColor, hex } from "../src/lib/color.js";
