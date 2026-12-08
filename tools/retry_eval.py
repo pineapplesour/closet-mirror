@@ -9,8 +9,9 @@ from the same "before" photo with one change at a time:
            top photographed hem-to-collar no longer fills a tall frame like a skirt would
 
   topfirst - the top goes on the plain photo first (before the bottom)
+  newphoto - a different photo of the same garment (NEWPHOTO=path), as the app now advises
 
-usage: CLOTHSY_API_KEY=... python3 tools/retry_eval.py title|pad|topfirst [out_dir] [item_id]
+usage: CLOTHSY_API_KEY=... python3 tools/retry_eval.py title|pad|topfirst|newphoto [out_dir] [item_id]
 Results go to out_dir (default /tmp/retry-eval) as <variant>-<item>.jpg plus results.json.
 """
 import hashlib, io, json, os, sys, time, urllib.request
@@ -66,6 +67,8 @@ def main():
         title = it["title"]
         if variant == "title": title = clear_title(it)
         if variant == "pad": garment = padded(garment)
+        if variant == "newphoto":  # another photo of the same garment: NEWPHOTO=path (only that item is run)
+            garment = os.environ["NEWPHOTO"]
         pid, gid = upload(before), upload(garment)
         idem = "retry-" + hashlib.sha256(f"{variant}|{before_key}|{item_id}|{title}".encode()).hexdigest()[:40]
         t0 = time.monotonic()

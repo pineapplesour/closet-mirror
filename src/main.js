@@ -316,7 +316,7 @@ async function addItemSheet(category = "top", existing = null, { candidate = fal
       ${candidate ? `<label class="field" for="f-price">Price (optional)</label><input id="f-price" class="input" inputmode="decimal" placeholder="$" value="${esc(it.price ?? "")}" />` : ""}
       <div style="height:18px"></div>
       <button class="btn" data-save>${candidate ? "Check this piece" : existing ? "Save" : "Add to closet"}</button>
-      ${existing ? `<div style="height:8px"></div>${it.engineMiss ? `<div class="warn-note">⚠ The try-on engine put this piece in the wrong place. A different photo usually helps more than a retry.</div>` : ""}<button class="btn ghost" data-replace-photo>Replace photo</button><div style="height:8px"></div><button class="btn ghost" data-del>Remove from closet</button>` : ""}`;
+      ${existing ? `<div style="height:8px"></div>${it.engineMiss ? `<div class="warn-note">⚠ The try-on engine put this piece in the wrong place. Retrying the same photo didn't help in our tests; a different photo might.</div>` : ""}<button class="btn ghost" data-replace-photo>Replace photo</button><div style="height:8px"></div><button class="btn ghost" data-del>Remove from closet</button>` : ""}`;
   };
   sheet(`<h2>${candidate ? "The piece you're considering" : existing ? "Edit piece" : "Add a piece"}</h2><div class="form"></div>`, (root, close) => {
     draw(root);
@@ -508,7 +508,7 @@ async function openMirror(ids, { withCandidate = false } = {}) {
       root.querySelector("#actions").innerHTML = finalBlob
         ? `<div class="row"><button class="btn" data-wore-now>I'm wearing this today</button><button class="btn ghost sm" style="height:56px" data-close>Done</button></div><p class="muted" style="text-align:center;margin-top:8px">Saved to Looks. Drag the image to compare.</p>`
         : running ? "" : suspect ? `<div class="row"><button class="btn" data-replace>New photo of this piece</button><button class="btn ghost sm" style="height:56px;white-space:nowrap" data-accept>Looks fine</button></div><p class="muted" style="text-align:center;margin-top:8px"><button class="link" data-retry>Retry the same photo anyway (1 try-on)</button></p>`
-        : `${missed.length && cost ? `<div class="warn-note">⚠ ${esc(missed.map((x) => x.title).join(", "))}: the engine put ${missed.length > 1 ? "these" : "this"} in the wrong place before. A new photo of the piece works better than trying the same one again.</div>` : ""}<button class="btn" data-run>${error ? "Try again" : missed.length && cost ? "Try anyway" : cost ? `Dress me (${cost} try-on${cost > 1 ? "s" : ""})` : "Show me"}</button>`;
+        : `${missed.length && cost ? `<div class="warn-note">⚠ ${esc(missed.map((x) => x.title).join(", "))}: the engine put ${missed.length > 1 ? "these" : "this"} in the wrong place before, and trying the same photo again didn't help in our tests. A different photo might.</div>` : ""}<button class="btn" data-run>${error ? "Try again" : missed.length && cost ? "Try anyway" : cost ? `Dress me (${cost} try-on${cost > 1 ? "s" : ""})` : "Show me"}</button>`;
     };
     const run = async () => {
       running = true; error = null; suspect = null; draw();
@@ -531,7 +531,7 @@ async function openMirror(ids, { withCandidate = false } = {}) {
           suspect = e.cacheKey;
           suspectItem = order[state.findIndex((s) => s.state === "suspect")];
           // Measured (tools/retry-data.md): retrying a misplaced garment photo fixed 0 of 9 attempts.
-          error = `${e.message} The engine misread this garment photo. Retrying the same photo didn't fix it in any of our 9 tests, so try a different photo of the piece instead. Or keep it if it looks right to you.`;
+          error = `${e.message} The engine misread this garment photo. In our tests a retry of the same photo never fixed it (0 of 9), so a paid retry is unlikely to help. A different photo of the piece might (one on a hanger worked for us), or keep it if it looks right to you.`;
         } else {
           const i = state.findIndex((s) => !["done", "cached"].includes(s.state));
           if (i >= 0) state[i].state = "failed";

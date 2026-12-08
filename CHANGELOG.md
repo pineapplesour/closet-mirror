@@ -59,3 +59,7 @@ Times below are commit times (UTC); each entry lists what that commit contains. 
 - README/description: texture is not checked (the corduroy blazer loses its wales in all 5 results).
 - Today: rain chip next to the occasion switch, a shorter outfit collage, a "Rain: the jacket goes on top" reason; header pill now says "N free try-ons left".
 - Demo video re-recorded (1 credit) so it shows "New photo of this piece"; the live try-on is now the corduroy blazer over two pre-made layers (Work).
+
+### 8 December 2026, 11:00-11:15 UTC
+- Tried our own advice on the cobalt blouse: a second museum photo of the same blouse (1 credit) also came out wrong (a white skirt). The app's wording now says a different photo *might* help instead of promising it; `tools/retry-data.md` updated (placement check 8/9 on the new misplacements).
+

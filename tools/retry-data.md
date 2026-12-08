@@ -16,14 +16,19 @@ one at a time, from the same "before" photo:
 | `topfirst` | the top goes on the plain model photo first, before any bottom | - | - | grey band at the hips under her own tee |
 | `topfirst` + another model | same, on Nia instead of Ava | - | - | white skirt |
 
-**0 of 9 retries fixed it.** Whatever goes wrong is tied to the garment photo, not to the title, the
+| `newphoto` (later, 11:0x UTC) | a second museum photo of the same cobalt blouse (another view, on the dress form, grey background kept) | - | **white** skirt | - |
+
+**0 of 9 retries fixed it**, and a different photo of the same blouse didn't either. Whatever goes wrong is tied to the garment photo, not to the title, the
 framing, the layer order or the person. All three are museum photos of short-sleeved tops (no neck,
 cut at the hem); other photos of the same kind of garment worked (black T-shirt on a hanger, light
 blue shirt, oatmeal sweater). We can't predict from a photo which ones the engine will misread.
 
 What the app does with this (since 8 December, commit after `a73b45b`):
 
-- When a step is flagged, the main action is **"New photo of this piece"**, not "Retry". Retrying the
+- When a step is flagged, the main action is **"New photo of this piece"**, not "Retry". We can't promise
+  a new photo works (the second cobalt-blouse photo didn't; the black T-shirt photographed on a hanger did),
+  so the app says "might", but it is the only change we found that can matter, and it doesn't re-spend on a
+  request that failed the same way every time. Retrying the
   same photo is still there as a small link, with its cost.
 - The piece is remembered as misplaced (`engineMiss`, `src/lib/chain.js`). Its tile in the closet
   shows "!", and before any new paid try-on with it, the mirror says so and the button reads
@@ -31,7 +36,7 @@ What the app does with this (since 8 December, commit after `a73b45b`):
 - A replaced photo gets a new revision in the cache key (`stepRef`), so every look with that piece is
   made again from the new photo, and only those steps.
 
-## The placement check on these 8 new misplacements
+## The placement check on these 9 new misplacements
 
 `python3 tools/retry_pairs.py | node tools/placement-eval.mjs`
 
@@ -45,8 +50,9 @@ What the app does with this (since 8 December, commit after `a73b45b`):
 | pad · white blouse | 32.2 | 95.6 | flagged |
 | topfirst · white blouse (Ava) | 23.2 | 3.1 | **pass (wrong)** |
 | topfirst · white blouse (Nia) | 5.7 | 14.2 | flagged |
+| newphoto · cobalt blouse | 56.3 | 91.7 | flagged |
 
-7 of 8 flagged. The miss: the blouse became a light-grey band at the hips under the model's own grey
+8 of 9 flagged. The miss: the blouse became a light-grey band at the hips under the model's own grey
 T-shirt. The torso changed (the tee got longer), so the placement check passes it, and the colour
 check passes it too (the white blouse photo reads light grey, 3.2 from what was drawn). Neither check
 can tell "a new garment on the torso" from "the old one, changed". A person looking at the picture can.

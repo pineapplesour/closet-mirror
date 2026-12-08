@@ -54,5 +54,13 @@
   "file": "topfirst-nia-s-top-white-blouse.jpg",
   "title": "White short-sleeve camp-collar blouse",
   "before": "/samples/people/nia.jpg"
+ },
+ "newphoto|sample-ava|s-bottom-black-trousers+s-top-cobalt-blouse": {
+  "status": "success",
+  "ms": 33245,
+  "file": "newphoto-s-top-cobalt-blouse.jpg",
+  "title": "Cobalt blue short-sleeve blouse",
+  "before": "samples/looks/10729045b7dc6831.jpg",
+  "photo": "Commons: Kobaltblauwe blouse met korte mouw, objectnr 81595-D.JPG (CC BY-SA 3.0, Museum Rotterdam)"
  }
 }
