@@ -160,5 +160,37 @@
    "why": "This top seems to have landed on the lower body."
   },
   "note": "Real Clothsy result kept on purpose: the engine rendered this top as a skirt (re-rolled once for the cobalt blouse, same result)."
+ },
+ "sample-ava|s-bottom-black-trousers+s-top-lightblue-shirt+s-outer-olive-jacket": {
+  "file": "/samples/looks/ea9b2040d3ed08a1.jpg",
+  "ms": 43889
+ },
+ "sample-ava|s-bottom-black-trousers+s-top-oatmeal-sweater": {
+  "file": "/samples/looks/8e83ce6c76f62fe0.jpg",
+  "ms": 59014
+ },
+ "sample-ava|s-dress-periwinkle-sleeveless+s-outer-acidwash-denim-jacket": {
+  "file": "/samples/looks/8144c54952df2cd2.jpg",
+  "ms": 38269
+ },
+ "sample-ava|s-bottom-denim-skirt+s-top-lightblue-shirt": {
+  "file": "/samples/looks/5498215098230f4b.jpg",
+  "ms": 42846
+ },
+ "sample-ava|s-bottom-denim-skirt+s-top-lightblue-shirt+s-outer-olive-jacket": {
+  "file": "/samples/looks/b3beab19e127977a.jpg",
+  "ms": 30758
+ },
+ "sample-ava|s-bottom-cobalt-skirt+s-top-white-blouse": {
+  "file": "/samples/looks/599fd904cf5e0561.jpg",
+  "ms": 17671,
+  "placement": {
+   "ok": false,
+   "why": "This top seems to have landed on the lower body."
+  }
+ },
+ "sample-ava|s-bottom-denim-skirt+s-top-black-tee-trim": {
+  "file": "/samples/looks/8261de3be71ff618.jpg",
+  "ms": 17936
  }
 }

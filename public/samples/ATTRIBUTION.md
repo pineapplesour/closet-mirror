@@ -30,6 +30,11 @@ Files under CC BY-SA are redistributed under the same license (CC BY-SA, version
 ## Pre-made sample looks
 
 `public/samples/looks/*.jpg` are virtual try-on results (Clothsy AI) of the AI-generated sample model wearing
-the garments above. They are adaptations of the garment photos and are shared under
-[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0), with the attributions above. The sample models
+the garments above. They are adaptations of the garment photos, so the share-alike terms of those photos
+apply: as far as we hold rights in them, they are shared under
+[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0), with the attributions above. Clothsy AI's
+published API documentation and privacy policy (checked 8 December 2026) do not claim rights in try-on
+results and we found no separate terms of service; the API's consent flag confirms we have the rights to
+use both input images, which the licences above give us. If Clothsy AI publishes terms that say otherwise,
+those terms govern the results and this note will be updated. The sample models
 (`people/ava.jpg`, `marisol.jpg`, `nia.jpg`, `dev.jpg`) were generated with FLUX.1-schnell (Apache-2.0) and are not real people.

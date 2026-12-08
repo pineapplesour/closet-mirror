@@ -37,3 +37,9 @@ Times are UTC unless marked. The submission period opened on 8 December 2026 at 
 - **"Buy?" duplicates need the same kind of garment.** Tops are T-shirt / shirt or blouse / knit, bottoms trousers / skirt, layers jacket / coat / blazer (read from the name, settable when adding a piece), and dress level at most one step apart. A white blouse is no longer a "duplicate" of a white T-shirt.
 - **New "skip" example in the sample shop:** a black T-shirt photographed on a hanger in front of a wardrobe (background kept, like a phone photo), which duplicates the black T-shirt in the sample closet.
 
+### 8 December 2026, 09:40-09:36 UTC
+- **7 more pre-made looks** (7 credits) for the suggestions the corrected catalogue now makes and for the new shop items. One of them, the white blouse, came out as a white skirt: kept and marked as the third real misplacement. These 7 were made after the placement margin and the colour limit were fixed, so they are a small held-out check: placement 7/7 judged right (the misplacement flagged), colour 6/6 passed.
+- **The engine handled a garment photo with its background** (the black T-shirt on a hanger in front of a wardrobe).
+- **Output licence note.** Clothsy AI's published API docs and privacy policy (checked today) don't claim rights in results and we found no separate terms; `public/samples/ATTRIBUTION.md` now says the pre-made looks are CC BY-SA "as far as we hold rights in them", because of the source photos' share-alike terms.
+- README: measured tables updated (45 steps, colour check, colour reading on photos with backgrounds), 40 tests.
+

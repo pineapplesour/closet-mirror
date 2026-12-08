@@ -46,8 +46,8 @@ a person calls them navy. Their photo colour is still what the colour check uses
 
 How the numbers below were made: `tools/color_pairs.py` turns every pre-made sample step into a
 before/after pair; `tools/color-eval.mjs` runs the app's own JavaScript on them. "Same colour (person)?"
-is a person's judgement after looking at each result next to its garment photo (all 36 kept the colour;
-the two steps where the engine put a top on the legs are left out, the placement check already flags
+is a person's judgement after looking at each result next to its garment photo (all 42 kept the colour;
+the three steps where the engine put a top on the legs are left out, the placement check already flags
 them). Because no real result changed colour, the script also recolours the changed pixels of every real
 result (hue turned 45, 90 and 180 degrees in Lab; for near-neutral garments, lightness moved 35 and a tint
 added) to see whether a recolour would be caught. The limit (15) was chosen on these same 36 results:
@@ -59,11 +59,17 @@ recoloured result in the set yet.
 python3 tools/color_pairs.py | node tools/color-eval.mjs
 ```
 
+Six of these results (the pre-made looks added on 8 December after the limit was fixed at 15) are new
+to the check: all six kept their colour and passed, including the T-shirt photographed in front of a
+wardrobe.
+
 | Step (person · garments so far) | Garment photo colour | Closest worn colour found | Difference | Same colour (person)? | Check |
 | --- | --- | --- | ---: | --- | --- |
 | sample-ava · s-bottom-black-trousers | black #0d0d0d | black #1b1b1a | 3 | yes | same |
 | sample-ava · s-bottom-black-trousers+s-top-lightblue-shirt | light grey #b7becb | light denim #a8adbc | 3.3 | yes | same |
 | sample-ava · s-bottom-black-trousers+s-top-lightblue-shirt+s-outer-acidwash-denim-jacket | grey #858a8c | grey #8f9497 | 2 | yes | same |
+| sample-ava · s-bottom-black-trousers+s-top-lightblue-shirt+s-outer-olive-jacket | charcoal #584c43 | charcoal #655751 | 3.3 | yes | same |
+| sample-ava · s-bottom-black-trousers+s-top-oatmeal-sweater | grey #7e7565 | khaki #8e836f | 3.4 | yes | same |
 | sample-ava · s-bottom-blue-jeans | denim #43576f | denim #435368 | 2.6 | yes | same |
 | sample-ava · s-bottom-cobalt-skirt | cobalt #112d83 | cobalt #18338c | 1.9 | yes | same |
 | sample-ava · s-bottom-cobalt-skirt+s-top-black-tshirt | black #1f1f1f | black #201c1e | 2.3 | yes | same |
@@ -72,15 +78,19 @@ python3 tools/color_pairs.py | node tools/color-eval.mjs
 | sample-ava · s-bottom-cobalt-skirt+s-top-oatmeal-sweater | grey #7e7565 | khaki #8c7f6b | 3.4 | yes | same |
 | sample-ava · s-bottom-cobalt-skirt+s-top-oatmeal-sweater+s-outer-brown-corduroy-blazer | black #0c0908 | black #191310 | 3 | yes | same |
 | sample-ava · s-bottom-denim-skirt | charcoal #2c4961 | charcoal #344555 | 6.1 | yes | same |
+| sample-ava · s-bottom-denim-skirt+s-top-black-tee-trim | charcoal #655a5b | charcoal #4e4242 | 5.2 | yes | same |
 | sample-ava · s-bottom-denim-skirt+s-top-black-tshirt | black #1f1f1f | black #1b1a1a | 1.2 | yes | same |
 | sample-ava · s-bottom-denim-skirt+s-top-black-tshirt+s-outer-acidwash-denim-jacket | grey #858a8c | grey #7c8385 | 1.6 | yes | same |
 | sample-ava · s-bottom-denim-skirt+s-top-black-tshirt+s-outer-olive-jacket | charcoal #584c43 | charcoal #605147 | 1.9 | yes | same |
+| sample-ava · s-bottom-denim-skirt+s-top-lightblue-shirt | light grey #b7becb | light grey #bec4d4 | 2.1 | yes | same |
+| sample-ava · s-bottom-denim-skirt+s-top-lightblue-shirt+s-outer-olive-jacket | charcoal #584c43 | charcoal #5d4d45 | 2.1 | yes | same |
 | sample-ava · s-bottom-denim-skirt+s-top-oatmeal-sweater | grey #7e7565 | grey #7f7460 | 2.8 | yes | same |
 | sample-ava · s-bottom-navy-trousers | black #121217 | black #232226 | 3.9 | yes | same |
 | sample-ava · s-bottom-navy-trousers+s-top-lightblue-shirt | light grey #b7becb | light grey #b5baca | 2.3 | yes | same |
 | sample-ava · s-dress-navy-shirtdress | navy #1a2c4e | navy #27365c | 3 | yes | same |
 | sample-ava · s-dress-navy-shirtdress+s-outer-beige-trench | khaki #9d8b6c | brown #896f51 | 6.5 | yes | same |
 | sample-ava · s-dress-periwinkle-sleeveless | navy #373a65 | navy #393c66 | 0.6 | yes | same |
+| sample-ava · s-dress-periwinkle-sleeveless+s-outer-acidwash-denim-jacket | grey #858a8c | grey #828385 | 1.9 | yes | same |
 | sample-ava · s-dress-periwinkle-sleeveless+s-outer-brown-corduroy-blazer | black #0c0908 | black #160e0b | 2.7 | yes | same |
 | sample-dev · s-bottom-black-trousers | black #0d0d0d | black #15110e | 2.7 | yes | same |
 | sample-dev · s-bottom-black-trousers+s-top-lightblue-shirt | light grey #b7becb | light grey #bcc4d4 | 2 | yes | same |
@@ -98,6 +108,6 @@ python3 tools/color_pairs.py | node tools/color-eval.mjs
 | sample-nia · s-bottom-cobalt-skirt | cobalt #112d83 | purple #09206e | 5 | yes | same |
 | sample-nia · s-bottom-cobalt-skirt+s-top-black-tshirt | black #1f1f1f | black #18161b | 4.4 | yes | same |
 
-Limit 15. Real results: 36/36 verdicts agree with a person (0 false alarms, 0 missed); 0 changed too little to tell.
-Simulated recolours caught (hue turned; neutrals get lightness +-35 and a tint instead): 45° 31/36, 90° 36/36, 180° 36/36.
+Limit 15. Real results: 42/42 verdicts agree with a person (0 false alarms, 0 missed); 0 changed too little to tell.
+Simulated recolours caught (hue turned; neutrals get lightness +-35 and a tint instead): 45° 37/42, 90° 42/42, 180° 42/42.
 Largest difference on a real result: 9

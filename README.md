@@ -24,9 +24,9 @@ closet or a checkout button:
 
 | Tab | What happens |
 | --- | --- |
-| **Today** | Ranks outfits from your closet for today's weather (Open-Meteo, or a slider), the occasion (casual / work / evening), colour harmony and rotation (pieces you haven't worn lately rise, pieces worn yesterday rest). Every suggestion says *why*. |
-| **Closet** | Add clothes with your phone camera. The main colour is read from the photo (background removed, k-means in CIELAB) and named. A gap finder tells you which single neutral piece would add the most outfits. |
-| **Buy?** | Upload a product photo (or pick one from the sample shop). Closet Mirror counts how many good outfits it adds, which of your pieces it pairs with, flags near-duplicates you already own, and works out cost per outfit. Then one tap tries it on **with your own clothes**. |
+| **Today** | Ranks outfits from your closet for today's weather (Open-Meteo, or a slider), the occasion (casual / work / evening), colour harmony and rotation (pieces you haven't worn lately rise, pieces worn yesterday rest). Every suggestion says *why* and gets a plain grade (Great / Good / OK / Stretch) from four factor checks, not a percentage. |
+| **Closet** | Add clothes with your phone camera. The main colour is read from the photo (background colours masked, k-means in CIELAB) and named; the photo's other main colours are one tap away if the first reading is wrong. A gap finder tells you which single neutral piece would add the most outfits. |
+| **Buy?** | Upload a product photo (or pick one from the sample shop). Closet Mirror counts how many good outfits it adds, which of your pieces it pairs with, flags near-duplicates you already own (same kind of garment - a blouse is not a T-shirt - similar colour and dress level), and works out cost per outfit. Then one tap tries it on **with your own clothes**. |
 | **Looks** | Every try-on is saved on the device. Compare a look with your photo or another look with a drag slider, and log what you wore. |
 | **Me** | Your photo with an explicit adult-consent step, or a sample model. Shows remaining demo credits. One tap deletes everything. |
 
@@ -59,6 +59,9 @@ your photo --(trousers)--> look 1 --(shirt)--> look 2 --(coat)--> look 3
    torso band (18-50 % of the person's height) and a legs band (52-92 %) - `src/lib/placement.js`, rules in
    `placementVerdict` in `src/lib/planner.js`. A top that changed the legs, or trousers that changed the torso,
    is flagged with *Retry this step* / *Looks fine* instead of being layered over silently.
+   A **colour check** then compares the garment as worn (pixels that changed in its body band, three colour
+   clusters) with the colour read from the garment photo (`src/lib/colorcheck.js`); a different colour is
+   shown next to the step with both swatches. It never blocks.
 8. **Key stays on the server.** The browser talks only to `/api/*` (a Cloudflare Pages Function). The key
    is a server secret. Credits are split into two pools (`functions/_lib/server.js`): public visitors get
    4 live try-ons each and 8 in total per day, and stop once the account is down to 40 credits; holders of
@@ -71,10 +74,12 @@ All numbers are from real Clothsy AI results made while building this (sample mo
 
 | What | Result |
 | --- | --- |
-| Time per layer, start to finished image (38 steps, includes 2.5 s polling) | median 18.4 s, fastest 9.4 s, 90th percentile 27.4 s, slowest 36.4 s |
+| Time per layer, start to finished image (45 steps, includes 2.5 s polling) | median 18.6 s, fastest 9.4 s, 90th percentile 30.8 s, slowest 59.0 s (the 7 steps made on 8 December also re-uploaded the previous layer, which the app avoids by passing the result URL) |
 | A 3-piece outfit, first time | about 55 s (three layers in sequence); every photo is uploaded in parallel before the first layer |
 | Same outfit again, or another outfit sharing the same first layers | instant for the shared layers (cached), no credit |
-| Placement check on 38 real results (4 sample models) | 36 placed right, all passed; 2 misplacements (a cobalt blouse and a sage knit rendered as skirts), both flagged. Same on simulated wide and off-centre framings, where the old fixed-row check got 34/38 and 30/38. The 1.5x margin was tuned on this set - see [tools/placement-check-data.md](tools/placement-check-data.md) |
+| Placement check on 45 real results (4 sample models) | 42 placed right, all passed; 3 misplacements (a cobalt blouse, a sage knit and a white blouse rendered as skirts), all flagged. Same on simulated wide and off-centre framings, where the old fixed-row check got 40/45 and 36/45. The 1.5x margin was tuned on the first 38; the 7 made afterwards (one misplaced) were all judged right - see [tools/placement-check-data.md](tools/placement-check-data.md) |
+| Colour check on the 42 correctly placed results | all 42 kept the colour of the garment photo and passed; simulated recolours caught 42/42 (hue turned 90 or 180 degrees) and 37/42 (45 degrees). Limit set on the first 36, the 6 later ones passed - see [tools/color-check-data.md](tools/color-check-data.md) |
+| Colour reading on 29 ordinary photos with backgrounds (hangers, doors, studio backdrops) | first reading right 24/29 (23/29 before 8 December); right colour among the one-tap choices 26/29 - see [tools/color-photo-data.md](tools/color-photo-data.md) |
 
 What we learned about inputs: garments photographed on a dark dress form were sometimes read as the wrong
 type of garment. Cutting the garment out onto white fixed most of them, but two short-sleeve tops still came
@@ -126,13 +131,14 @@ npm run deploy
 ### Pre-made sample looks
 
 `tools/precompute.py` runs the same layered try-on for the sample models and sample closet and writes
-`public/samples/looks/` + `looks.json`. There are 38 pre-made steps: on Ava, Today's top suggestions for a
+`public/samples/looks/` + `looks.json`. There are 45 pre-made steps: on Ava, Today's top suggestions for a
 mild casual day and a rainy work day plus the best look for every sample-shop item; on Marisol, Nia and Dev,
-two outfits each, up to three layers. Other combinations run live (see the credit pools above).
+two outfits each, up to three layers. Three of them are real misplacements kept on purpose (marked in
+`looks.json`), so the placement check can be seen without spending a credit. Other combinations run live (see the credit pools above).
 
 ## Tests
 
-`npm test` runs 30+ Node tests with no network and no key:
+`npm test` runs 40 Node tests with no network and no key:
 
 | File | Covers |
 | --- | --- |
@@ -140,6 +146,7 @@ two outfits each, up to three layers. Other combinations run live (see the credi
 | `test/chain.test.js` | layered try-on against an in-memory IndexedDB and a fake API: layer order, results fed forward, shared paid steps, stable idempotency keys across a 503 retry, a fresh key after a failed try-on, upload fallback after `IMAGE_DOWNLOAD_FAILED`, pre-made sample looks |
 | `test/server.test.js` | consent record required, malformed idempotency keys, a retried click counted once, per-visitor and daily caps, judge reserve, hard floor, `Retry-After` pass-through, result-proxy allow-list |
 | `test/placement.test.js` | person box, torso/legs verdicts for full-frame, off-centre and wide shots |
+| `test/colorcheck.test.js` | worn colour vs garment colour, newly shown skin not mistaken for the garment, "too little change to tell", Lab round trip |
 
 ## Responsible use
 
@@ -149,7 +156,9 @@ two outfits each, up to three layers. Other combinations run live (see the credi
 - The four sample models (Ava, Marisol, Nia, Dev) are **AI-generated people (FLUX.1-schnell, Apache-2.0); they are not real individuals.**
 - Every result is labelled as AI-generated, with a note that real fit, colour and drape may differ.
 - Sample garment photos and their licences are listed in `public/samples/ATTRIBUTION.md`. The pre-made
-  sample looks in `public/samples/looks/` are adaptations of those photos and are shared under CC BY-SA 4.0.
+  sample looks in `public/samples/looks/` are adaptations of those photos; as far as we hold rights in them
+  they are shared under CC BY-SA 4.0 (details and what Clothsy AI's published documents say about results:
+  `public/samples/ATTRIBUTION.md`).
 
 ## Built during the hackathon
 
