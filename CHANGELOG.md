@@ -1,17 +1,17 @@
 # Changelog
 
-Dates are KST. The submission period opened on 8 December 2026 (09:00 UTC).
+Times are UTC unless marked. The submission period opened on 8 December 2026 at 09:00 UTC (18:00 KST).
 
-## Before the submission period (5-7 December 2026)
+## Before the submission period (5 December - 8 December 2026, 09:00 UTC)
+
+### 5-7 December 2026
 - Outfit planner (weather, occasion, colour harmony, rotation), colour extraction, buy check, gap finder.
 - Layered try-on on the Clothsy AI API with per-step caching and idempotency.
 - Placement check for misplaced garments.
 - Sample closet (Wikimedia Commons photos, garments cut out onto white) and an AI-generated sample model.
 - Cloudflare Pages deployment with per-visitor and per-day live try-on limits.
 
-## During the submission period (from 8 December 2026)
-
-### 8 December 2026
+### 8 December 2026, 05:10-06:30 UTC (still before the period opened)
 - **Judge access and a reserved credit pool.** Public live try-ons now stop when the account is down to 40 credits; a judge code (sent as `X-Judge-Code`, or opened with `?judge=` in the test link) skips the public limits and can use that reserve. Public limits: 4 per visitor and 8 in total per UTC day (`functions/_lib/server.js`).
 - **Server logic split out and tested.** Routing, consent record check, idempotent counting and both credit pools moved from the Pages Function into `functions/_lib/server.js`; `test/server.test.js` covers consent refusal, malformed keys, retries counted once, per-visitor/daily caps, judge reserve, hard floor, `Retry-After` pass-through and the result-proxy allow-list.
 - **Chained try-on tested.** `test/chain.test.js` runs `runChain` against an in-memory IndexedDB and a fake API: layer order, each result fed into the next step, one shared paid step for sibling outfits, stable idempotency keys across a 503 retry, a fresh key after a failed try-on, and the upload fallback after `IMAGE_DOWNLOAD_FAILED`.
@@ -19,5 +19,8 @@ Dates are KST. The submission period opened on 8 December 2026 (09:00 UTC).
 - **"Buy?" threshold tied to the closet.** A new piece is "worth it" when it adds at least as many good outfits as the median piece of the same type you already own (`typicalOutfitsPerPiece`), instead of a fixed "3 outfits". The verdict shows that yardstick.
 - **Sample shop shows "no" too.** Added a sage knit (adds fewer outfits than a typical top: "think twice") and a white blouse (same colour as a white tee you own: "skip").
 - **Sample closet photos.** The jeans and denim skirt were cut off their black backdrop and dress form onto white.
-- **More sample models and looks.** Three more AI-generated sample models (different body types, skin tones, a man) and pre-made looks for each, plus complete three-piece looks and the best look for every shop item on Ava.
+- **More sample models and looks.** Three more AI-generated sample models (Marisol and Dev generated on 8 December, Nia on 5 December; different body types, skin tones, a man) and pre-made looks for each, plus complete three-piece looks and the best look for every shop item on Ava.
 - **Sources in the app.** Me → Sources credits Clothsy AI, the AI-generated sample models, Wikimedia Commons photos and Open-Meteo; Today credits Open-Meteo when live weather is used.
+
+## During the submission period (from 8 December 2026, 09:00 UTC)
+- _Entries added as work continues._
