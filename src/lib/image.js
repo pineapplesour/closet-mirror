@@ -44,8 +44,8 @@ export async function garmentColor(blob) {
   const g = c.getContext("2d", { willReadFrequently: true });
   g.drawImage(bmp, 0, 0, c.width, c.height);
   const { data } = g.getImageData(0, 0, c.width, c.height);
-  const { rgb } = dominantColor(data, c.width, c.height);
-  return { rgb, ...nameColor(rgb) };
+  const { rgb, candidates } = dominantColor(data, c.width, c.height);
+  return { rgb, ...nameColor(rgb), choices: candidates.map((x) => x.rgb) };
 }
 
 export async function sha16(blob) {

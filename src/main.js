@@ -2,7 +2,7 @@ import { db } from "./lib/db.js";
 import { api, judge } from "./lib/api.js";
 import { prepareJpeg, garmentColor, sha16 } from "./lib/image.js";
 import { PALETTE, hex, nameColor } from "./lib/color.js";
-import { planOutfits, analyzeCandidate, findGaps, layerOrder, gradeOutfit, CATEGORIES } from "./lib/planner.js";
+import { planOutfits, analyzeCandidate, findGaps, layerOrder, gradeOutfit, kindOf, KINDS, CATEGORIES } from "./lib/planner.js";
 import { runChain, costOf, retryStep, acceptStep } from "./lib/chain.js";
 
 // ---------- state ----------
@@ -283,7 +283,11 @@ async function addItemSheet(category = "top", existing = null, { candidate = fal
     blob = (await prepareJpeg(f)).blob;
   }
   // Sample-shop items carry their catalogue colour; anything uploaded is read from the photo.
-  const color = existing?.color || (preset.rgb ? { rgb: preset.rgb, ...nameColor(preset.rgb) } : await garmentColor(blob));
+  const read = existing?.color || preset.rgb ? null : await garmentColor(blob);
+  const color = existing?.color || (preset.rgb ? { rgb: preset.rgb, ...nameColor(preset.rgb) } : { rgb: read.rgb, name: read.name, neutral: read.neutral });
+  // Other big colours in the photo, offered as one tap: on busy backgrounds the first reading can be
+  // the door or the hanger (tools/color-photo-data.md).
+  const choices = read?.choices?.length > 1 ? read.choices : [];
   // photoRgb = the colour as read from the photo (what the try-on engine sees). It stays as read even if
   // the user corrects the colour name below; the colour check after a try-on compares against it.
   const photoRgb = existing?.photoRgb || preset.photoRgb || (preset.rgb ? null : color.rgb);
@@ -297,6 +301,7 @@ async function addItemSheet(category = "top", existing = null, { candidate = fal
       <div class="row">${itemImg(it, "photo")}<div style="flex:1">
         <div class="muted">Detected colour</div>
         <div class="row" style="margin-top:6px"><span class="swatch" style="width:28px;height:28px;background:${hex(it.color.rgb)}"></span><b>${esc(it.color.name)}</b></div>
+        ${choices.length ? `<div class="muted" style="margin-top:8px;font-size:13px">Or one of these from the photo:</div><div class="chips" style="margin-top:6px">${choices.map((rgb, i) => `<button type="button" class="chip" style="height:32px;padding:0 10px;font-size:12px" data-choice="${i}" aria-pressed="${hex(rgb) === hex(it.color.rgb)}"><span class="swatch" style="width:18px;height:18px;background:${hex(rgb)}"></span>${esc(nameColor(rgb).name)}</button>`).join("")}</div>` : ""}
         <details style="margin-top:8px"><summary class="link" style="font-size:13px">Not right?</summary>
           <div class="chips" style="margin-top:8px">${PALETTE.map((p) => `<button type="button" class="chip" style="height:28px;padding:0 10px;font-size:12px" data-color="${p.name}"><span class="swatch" style="background:${hex(p.rgb)}"></span>${p.name}</button>`).join("")}</div>
         </details></div></div>
@@ -304,6 +309,8 @@ async function addItemSheet(category = "top", existing = null, { candidate = fal
       <input id="f-title" class="input" maxlength="60" placeholder="e.g. Navy crew-neck sweater" value="${esc(it.title)}" />
       <label class="field">Type</label>
       <div class="seg" role="group">${CATEGORIES.map((c) => `<button type="button" data-f="category" data-v="${c}" aria-pressed="${it.category === c}">${CAT_LABEL[c].replace("Outerwear", "Outer")}</button>`).join("")}</div>
+      ${Object.keys(KINDS[it.category] || {}).length > 1 ? `<label class="field">Kind <span class="muted" style="font-weight:400">· "Buy?" only calls two pieces duplicates if they're the same kind</span></label>
+      <div class="seg" role="group">${Object.entries(KINDS[it.category]).map(([k, l]) => `<button type="button" data-f="kind" data-v="${k}" aria-pressed="${kindOf(it) === k}">${l.replace(" or ", " / ")}</button>`).join("")}</div>` : ""}
       <label class="field">Warmth</label>${opts("warmth", WARMTH, it.warmth)}
       <label class="field">Style</label>${opts("formality", FORMALITY, it.formality)}
       ${candidate ? `<label class="field" for="f-price">Price (optional)</label><input id="f-price" class="input" inputmode="decimal" placeholder="$" value="${esc(it.price ?? "")}" />` : ""}
@@ -318,8 +325,16 @@ async function addItemSheet(category = "top", existing = null, { candidate = fal
       if (!t) return;
       it.title = root.querySelector("#f-title")?.value.trim() || it.title;
       if (t.dataset.f) {
-        const v = t.dataset.f === "category" ? t.dataset.v : Number(t.dataset.v);
+        const v = ["category", "kind"].includes(t.dataset.f) ? t.dataset.v : Number(t.dataset.v);
         it[t.dataset.f] = v;
+        if (t.dataset.f === "category") it.kind = undefined; // re-read from the name for the new type
+        draw(root);
+      } else if (t.dataset.choice) {
+        // A colour picked from the photo's own colours is a better reading of the photo, so the
+        // colour check after a try-on uses it too.
+        const rgb = choices[+t.dataset.choice];
+        it.color = { rgb, ...nameColor(rgb) };
+        it.photoRgb = rgb;
         draw(root);
       } else if (t.dataset.color) {
         const p = PALETTE.find((x) => x.name === t.dataset.color);

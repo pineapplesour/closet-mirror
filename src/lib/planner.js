@@ -166,14 +166,41 @@ function countable(items, focus) {
  * Should I buy this? Counts the outfits a candidate piece adds to the closet,
  * finds near-duplicates the user already owns, and picks the best look to try on.
  */
+// Kind within a category. Two tops of the same colour are only interchangeable when they are the same
+// kind of top: a white blouse and a white tee do different jobs.
+export const KINDS = {
+  top: { tee: "T-shirt or tank", shirt: "Shirt or blouse", knit: "Knit or sweater" },
+  bottom: { trousers: "Trousers or jeans", skirt: "Skirt" },
+  outer: { jacket: "Jacket", coat: "Coat", blazer: "Blazer" },
+  dress: { dress: "Dress" },
+};
+export function kindOf(item) {
+  const options = KINDS[item.category] || {};
+  if (item.kind && item.kind in options) return item.kind;
+  const t = (item.title || "").toLowerCase();
+  if (item.category === "top") {
+    if (/t-?shirt|\btee\b|tank|cami/.test(t)) return "tee";
+    if (/sweater|knit|jumper|cardigan|turtleneck|hoodie|sweatshirt/.test(t)) return "knit";
+    if (/shirt|blouse/.test(t)) return "shirt";
+    return "tee";
+  }
+  if (item.category === "bottom") return /skirt/.test(t) ? "skirt" : "trousers";
+  if (item.category === "outer") return /coat|trench|parka/.test(t) ? "coat" : /blazer/.test(t) ? "blazer" : "jacket";
+  return "dress";
+}
+const KIND_NOUN = { tee: "T-shirt", shirt: "shirt", knit: "knit", trousers: "pair of trousers", skirt: "skirt", jacket: "jacket", coat: "coat", blazer: "blazer", dress: "dress" };
+
 export function analyzeCandidate(closet, candidate, { price } = {}) {
   const withIt = countable([...closet, candidate], candidate).filter((c) => c.includes(candidate));
   const good = withIt.filter(works);
   const baseCount = combinations(closet, { layers: false }).filter(works).length;
 
   const candLab = srgbToLab(candidate.color.rgb);
+  // Near-duplicates: same kind (tee vs tee, not tee vs blouse), dress level at most one step apart,
+  // and a similar colour.
+  const candKind = kindOf(candidate);
   const duplicates = closet
-    .filter((i) => i.category === candidate.category)
+    .filter((i) => i.category === candidate.category && kindOf(i) === candKind && Math.abs((i.formality || 1) - (candidate.formality || 1)) <= 1)
     .map((i) => ({ item: i, dE: deltaE(candLab, srgbToLab(i.color.rgb)) }))
     .filter((d) => d.dE < 16)
     .sort((a, b) => a.dE - b.dE);
@@ -194,7 +221,7 @@ export function analyzeCandidate(closet, candidate, { price } = {}) {
   const noun = (n) => (candidate.category === "outer" ? `outfit${n === 1 ? "" : "s"} it layers over` : `new outfit${n === 1 ? "" : "s"}`);
   let verdict, tone;
   if (duplicates.length && duplicates[0].dE < 10) {
-    verdict = `You already own a ${kind} in almost the same colour: ${duplicates[0].item.title.toLowerCase()}. It adds outfits on paper, but mostly the ones you can already make.`;
+    verdict = `You already own a ${KIND_NOUN[candKind]} like this in almost the same colour: ${duplicates[0].item.title.toLowerCase()}. It adds outfits on paper, but mostly the ones you can already make.`;
     tone = "skip";
   } else if (unlocked === 0) {
     verdict = "Nothing in your closet pairs well with it yet.";

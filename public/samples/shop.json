@@ -9,9 +9,9 @@
    75
   ],
   "photoRgb": [
-   19,
-   19,
-   24
+   18,
+   18,
+   23
   ],
   "warmth": 2,
   "formality": 2,
@@ -48,7 +48,7 @@
   ],
   "photoRgb": [
    55,
-   59,
+   58,
    101
   ],
   "warmth": 1,
@@ -66,14 +66,34 @@
    228
   ],
   "photoRgb": [
-   176,
-   180,
-   175
+   190,
+   193,
+   190
   ],
   "warmth": 1,
   "formality": 2,
   "src": "/samples/garments/top-white-blouse.jpg",
   "price": 49
+ },
+ {
+  "id": "s-top-black-tee-trim",
+  "title": "Black T-shirt with red trim",
+  "category": "top",
+  "rgb": [
+   24,
+   24,
+   26
+  ],
+  "photoRgb": [
+   101,
+   90,
+   91
+  ],
+  "warmth": 1,
+  "formality": 1,
+  "src": "/samples/garments/top-black-tee-hanger.jpg",
+  "price": 25,
+  "note": "Photographed on a hanger, background left in (like a phone photo)."
  },
  {
   "id": "s-top-sage-knit",
@@ -85,9 +105,9 @@
    122
   ],
   "photoRgb": [
-   103,
    101,
-   78
+   99,
+   76
   ],
   "warmth": 2,
   "formality": 1,
@@ -105,7 +125,7 @@
   ],
   "photoRgb": [
    23,
-   60,
+   59,
    139
   ],
   "warmth": 1,

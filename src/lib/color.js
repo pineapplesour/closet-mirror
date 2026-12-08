@@ -62,6 +62,7 @@ export const PALETTE = [
   { name: "red", rgb: [190, 35, 40], neutral: false },
   { name: "burgundy", rgb: [110, 30, 45], neutral: false },
   { name: "pink", rgb: [235, 165, 180], neutral: false },
+  { name: "raspberry", rgb: [195, 60, 105], neutral: false },
   { name: "lavender", rgb: [180, 165, 210], neutral: false },
   { name: "purple", rgb: [95, 55, 125], neutral: false },
 ];
@@ -89,53 +90,70 @@ export function dominantColor(data, width, height, k = 3) {
     const i = (y * width + x) * 4;
     return [data[i], data[i + 1], data[i + 2], data[i + 3]];
   };
+  // Background: phone photos rarely have one flat backdrop (a door and a wall, a gradient studio grey,
+  // a dress form). The border pixels are grouped into up to four colours and every colour covering at
+  // least 8 % of the border counts as background.
   const border = [];
   for (let x = 0; x < width; x++) { border.push(px(x, 0), px(x, height - 1)); }
   for (let y = 0; y < height; y++) { border.push(px(0, y), px(width - 1, y)); }
-  const opaqueBorder = border.filter((p) => p[3] > 200);
-  const bgLab = opaqueBorder.length
-    ? srgbToLab(median3(opaqueBorder))
-    : null;
+  const opaqueBorder = border.filter((p) => p[3] > 200).map((p) => srgbToLab(p));
+  const bgLabs = opaqueBorder.length ? kmeans(opaqueBorder, 4).filter((c) => c.share >= 0.08).map((c) => c.center) : [];
+  const nearBg = (lab) => bgLabs.some((b) => Math.hypot(0.5 * (lab[0] - b[0]), lab[1] - b[1], lab[2] - b[2]) < 9);
 
   const samples = [];
+  const cx = (width - 1) / 2, cy = (height - 1) / 2;
   for (let y = 0; y < height; y++) {
     for (let x = 0; x < width; x++) {
       const p = px(x, y);
       if (p[3] < 200) continue; // transparent PNG background
       const lab = srgbToLab(p);
-      if (bgLab && deltaE(lab, bgLab) < 14) continue;
-      samples.push({ rgb: p.slice(0, 3), lab });
+      if (nearBg(lab)) continue;
+      // Centre weight: the garment is what the photo is pointed at; leftovers of a backdrop sit at the edges.
+      const r = Math.hypot((x - cx) / (cx + 1), (y - cy) / (cy + 1)) / Math.SQRT2;
+      samples.push({ rgb: p.slice(0, 3), lab, w: 1 - 0.8 * r });
     }
   }
   if (samples.length < 20) {
     // Garment colour equals the background (e.g. white shirt on white): fall back to the centre.
     const c = px(width >> 1, height >> 1).slice(0, 3);
-    return { rgb: c, share: 0 };
+    return { rgb: c, share: 0, candidates: [{ rgb: c, share: 0 }] };
   }
-  // k-means++-ish deterministic init: spread seeds along sorted lightness.
-  const sorted = [...samples].sort((a, b) => a.lab[0] - b.lab[0]);
-  let centers = Array.from({ length: k }, (_, i) => sorted[Math.floor(((i + 0.5) / k) * sorted.length)].lab.slice());
-  let assign = new Array(samples.length).fill(0);
+  const groups = kmeans(samples.map((s) => s.lab), k, samples.map((s) => s.w)).sort((a, b) => b.weight - a.weight);
+  const meanRgb = (g) => [0, 1, 2].map((j) => Math.round(g.members.reduce((s, i) => s + samples[i].rgb[j], 0) / g.members.length));
+  // The other big colours are offered as one-tap alternatives when adding a piece (the reading is
+  // wrong on some photos with busy backgrounds; the right colour is nearly always one of these).
+  const candidates = groups.filter((g) => g.members.length && g.share >= 0.12).map((g) => ({ rgb: meanRgb(g), share: g.share }));
+  return { rgb: meanRgb(groups[0]), share: groups[0].share, candidates };
+}
+
+/** Small deterministic k-means in Lab (seeds spread along lightness). Optional per-point weights. */
+function kmeans(labs, k, weights = null) {
+  k = Math.min(k, labs.length);
+  const order = labs.map((_, i) => i).sort((a, b) => labs[a][0] - labs[b][0]);
+  let centers = Array.from({ length: k }, (_, i) => labs[order[Math.floor(((i + 0.5) / k) * labs.length)]].slice());
+  const assign = new Array(labs.length).fill(0);
   for (let iter = 0; iter < 8; iter++) {
-    for (let i = 0; i < samples.length; i++) {
+    for (let i = 0; i < labs.length; i++) {
       let bi = 0, bd = Infinity;
       for (let c = 0; c < k; c++) {
-        const d = deltaE(samples[i].lab, centers[c]);
+        const d = deltaE(labs[i], centers[c]);
         if (d < bd) { bd = d; bi = c; }
       }
       assign[i] = bi;
     }
     centers = centers.map((old, c) => {
-      const mem = samples.filter((_, i) => assign[i] === c);
+      const mem = labs.filter((_, i) => assign[i] === c);
       if (!mem.length) return old;
-      return [0, 1, 2].map((j) => mem.reduce((s, m) => s + m.lab[j], 0) / mem.length);
+      return [0, 1, 2].map((j) => mem.reduce((s, m) => s + m[j], 0) / mem.length);
     });
   }
-  const counts = centers.map((_, c) => assign.filter((a) => a === c).length);
-  const top = counts.indexOf(Math.max(...counts));
-  const members = samples.filter((_, i) => assign[i] === top);
-  const rgb = [0, 1, 2].map((j) => members.reduce((s, m) => s + m.rgb[j], 0) / members.length);
-  return { rgb: rgb.map(Math.round), share: counts[top] / samples.length };
+  const totalW = weights ? weights.reduce((a, b) => a + b, 0) : labs.length;
+  return centers.map((center, c) => {
+    const members = [];
+    let weight = 0;
+    assign.forEach((a, i) => { if (a === c) { members.push(i); weight += weights ? weights[i] : 1; } });
+    return { center, members, share: members.length / labs.length, weight: weight / totalW };
+  });
 }
 
 function median3(pixels) {

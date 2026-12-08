@@ -111,3 +111,30 @@ test("grades follow the factors, not a percentage", () => {
   const f = gradeOutfit({ parts: { color: 0.9, weather: 0.6, occasion: 0.2, rotation: 1 } }).factors;
   assert.deepEqual(f.map((x) => x.level), ["good", "fair", "weak", "good"]);
 });
+
+import { kindOf } from "../src/lib/planner.js";
+test("near-duplicates must be the same kind of garment, not just the same colour", () => {
+  const owned = [
+    item("White crew-neck T-shirt", "top", [244, 244, 240]),
+    item("Black crew-neck T-shirt", "top", [24, 24, 26]),
+    item("Blue jeans", "bottom", [70, 98, 140]),
+    item("Black trousers", "bottom", [25, 25, 28], { formality: 2 }),
+  ];
+  assert.equal(kindOf(owned[0]), "tee");
+  assert.equal(kindOf(item("White camp-collar blouse", "top", [236, 235, 228])), "shirt");
+  assert.equal(kindOf(item("Oatmeal turtleneck sweater", "top", [210, 190, 160])), "knit");
+  assert.equal(kindOf(item("Denim A-line skirt", "bottom", [75, 100, 140])), "skirt");
+  assert.equal(kindOf(item("Beige trench coat", "outer", [210, 190, 160])), "coat");
+  // white blouse vs white tee: different kind, not a duplicate
+  const blouse = analyzeCandidate(owned, item("White camp-collar blouse", "top", [236, 235, 228], { formality: 2 }));
+  assert.equal(blouse.duplicates.length, 0);
+  assert.notEqual(blouse.tone, "skip");
+  // black tee vs black tee: duplicate
+  const tee = analyzeCandidate(owned, item("Black T-shirt with red trim", "top", [24, 24, 26]));
+  assert.equal(tee.tone, "skip");
+  // a dressy item is not a duplicate of a casual one of the same kind (two levels apart)
+  const gown = analyzeCandidate(owned, item("Black silk T-shirt", "top", [24, 24, 26], { formality: 3 }));
+  assert.equal(gown.duplicates.length, 0);
+  // the user can set the kind when the title doesn't say
+  assert.equal(kindOf({ category: "top", title: "Favourite", kind: "knit" }), "knit");
+});
