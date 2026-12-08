@@ -110,6 +110,20 @@ export function scoreOutfit(items, ctx = {}) {
   return { items, score, parts, reasons };
 }
 
+/**
+ * A plain grade instead of a percentage. The weighted score only ranks outfits; shown as "87 %" it
+ * looked more precise than a rule of thumb is. Each factor is good (>= 0.8), fair (>= 0.55) or weak,
+ * and the grade follows from the factors: Great = all good, Good = nothing weak, OK = one weak,
+ * Stretch = more than one.
+ */
+export const FACTOR_LABEL = { color: "Colours", weather: "Weather", occasion: "Occasion", rotation: "Not worn lately" };
+export function gradeOutfit({ parts }) {
+  const factors = Object.entries(parts).map(([key, v]) => ({ key, label: FACTOR_LABEL[key] || key, level: v >= 0.8 ? "good" : v >= 0.55 ? "fair" : "weak" }));
+  const weak = factors.filter((f) => f.level === "weak").length;
+  const grade = factors.every((f) => f.level === "good") ? "Great" : weak === 0 ? "Good" : weak === 1 ? "OK" : "Stretch";
+  return { grade, factors };
+}
+
 /** Ranked, diverse outfit suggestions for today. */
 export function planOutfits(closet, ctx = {}, limit = 6) {
   const scored = combinations(closet)
@@ -122,7 +136,12 @@ export function planOutfits(closet, ctx = {}, limit = 6) {
     if (ok) picked.push(o);
     if (picked.length >= limit) break;
   }
-  return picked;
+  // Show them in grade order (score breaks ties), so an "OK" never sits above a "Good".
+  const rank = { Great: 0, Good: 1, OK: 2, Stretch: 3 };
+  return picked
+    .map((o) => ({ o, r: rank[gradeOutfit(o).grade] }))
+    .sort((a, b) => a.r - b.r || b.o.score - a.o.score)
+    .map((x) => x.o);
 }
 
 /**

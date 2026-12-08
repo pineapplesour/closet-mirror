@@ -101,3 +101,13 @@ test("buy bar scales with the closet: a typical piece of the same type is the ya
   assert.ok(strong.unlocked >= strong.typical.median);
   assert.equal(strong.tone, "buy");
 });
+
+import { gradeOutfit } from "../src/lib/planner.js";
+test("grades follow the factors, not a percentage", () => {
+  assert.equal(gradeOutfit({ parts: { color: 0.9, weather: 0.85, occasion: 1, rotation: 1 } }).grade, "Great");
+  assert.equal(gradeOutfit({ parts: { color: 0.9, weather: 0.6, occasion: 1, rotation: 1 } }).grade, "Good");
+  assert.equal(gradeOutfit({ parts: { color: 0.9, weather: 0.3, occasion: 1, rotation: 1 } }).grade, "OK");
+  assert.equal(gradeOutfit({ parts: { color: 0.4, weather: 0.3, occasion: 1, rotation: 1 } }).grade, "Stretch");
+  const f = gradeOutfit({ parts: { color: 0.9, weather: 0.6, occasion: 0.2, rotation: 1 } }).factors;
+  assert.deepEqual(f.map((x) => x.level), ["good", "fair", "weak", "good"]);
+});

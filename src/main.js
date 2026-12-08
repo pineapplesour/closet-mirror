@@ -2,7 +2,7 @@ import { db } from "./lib/db.js";
 import { api, judge } from "./lib/api.js";
 import { prepareJpeg, garmentColor, sha16 } from "./lib/image.js";
 import { PALETTE, hex, nameColor } from "./lib/color.js";
-import { planOutfits, analyzeCandidate, findGaps, layerOrder, CATEGORIES } from "./lib/planner.js";
+import { planOutfits, analyzeCandidate, findGaps, layerOrder, gradeOutfit, CATEGORIES } from "./lib/planner.js";
 import { runChain, costOf, retryStep, acceptStep } from "./lib/chain.js";
 
 // ---------- state ----------
@@ -29,7 +29,6 @@ const blobUrl = (key, blob) => {
   urls.set(key, { blob, url });
   return url;
 };
-const pct = (x) => Math.round(x * 100);
 const CAT_LABEL = { top: "Tops", bottom: "Bottoms", dress: "Dresses", outer: "Outerwear" };
 const WARMTH = ["Light", "Mid", "Warm"];
 const FORMALITY = ["Casual", "Smart", "Dressy"];
@@ -122,14 +121,15 @@ function viewToday() {
   ${outfits.length ? outfits.map(outfitCard).join("") : `<div class="section"><div class="empty">Add at least one top and one bottom (or a dress) to get outfits.</div><button class="btn" data-go="closet">Open closet</button></div>`}`;
 }
 function outfitCard(o, i) {
+  const g = gradeOutfit(o);
   const ids = o.items.map((x) => x.id).join(",");
   return `<article class="outfit">
     <div class="collage" style="--n:${o.items.length}">${layerOrder(o.items).map((it) => itemImg(it)).join("")}</div>
     <div class="body">
-      <div class="spread"><h3>${i === 0 ? "Best match" : "Option " + (i + 1)}</h3><span class="score" title="How well this outfit matches today: colour, weather, occasion and rotation">${pct(o.score)}% match</span></div>
+      <div class="spread"><h3>${i === 0 ? "Top pick" : "Option " + (i + 1)}</h3><span class="score grade-${g.grade.toLowerCase()}" title="Great: every factor good. Good: none weak. OK: one weak. Stretch: more than one.">${g.grade}</span></div>
       <div class="muted" style="margin-top:4px">${layerOrder(o.items).map((x) => esc(x.title)).join(" + ")}</div>
       <ul class="reasons">${o.reasons.map((r) => `<li>${esc(r)}</li>`).join("")}</ul>
-      <div class="bars">${Object.entries(o.parts).map(([k, v]) => `<div class="bar">${k}<i><b style="width:${pct(v)}%"></b></i></div>`).join("")}</div>
+      <div class="factors">${g.factors.map((f) => `<span class="factor ${f.level}">${f.level === "good" ? "✓" : f.level === "fair" ? "~" : "✗"} ${f.label}</span>`).join("")}</div>
       <div class="row" style="margin-top:16px">
         <button class="btn" data-try="${ids}">See it on me</button>
         <button class="btn ghost sm" style="height:56px" data-wore="${ids}" title="Log this outfit as worn today">Wore it</button>
