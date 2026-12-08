@@ -17,7 +17,7 @@
  },
  {
   "id": "live",
-  "say": "Now a live one: the denim skirt with the green turtleneck. The skirt layer is already made, so only one try-on is paid. On the right you can see the real API calls: upload the photos, start the try-on with an idempotency key, then poll until it's done."
+  "say": "Now a live one, for work: the cobalt skirt, the black T-shirt and the corduroy blazer. The first two layers are already made, so only the blazer is paid. On the right you can see the real API calls: upload the photos, start the try-on with an idempotency key, then poll until it's done."
  },
  {
   "id": "livedone",
@@ -33,7 +33,7 @@
  },
  {
   "id": "flag",
-  "say": "Sometimes the engine reads a short-sleeve knit as a skirt. The placement check catches it and offers retry or keep, instead of silently layering on a broken image."
+  "say": "Sometimes the engine reads a short-sleeve knit as a skirt. The placement check catches it. We retried these photos nine ways and none came out right, so instead of selling you a retry, the app asks for a new photo of the piece."
  },
  {
   "id": "me",
@@ -41,7 +41,7 @@
  },
  {
   "id": "api",
-  "say": "Under the hood: uploads are reused for twenty-four hours, every layer is cached and shared between outfits, retries reuse the idempotency key and respect Retry-After, and the key never leaves the server. Both checks were tuned on thirty-eight real results and then held up on seven new ones."
+  "say": "Under the hood: uploads are reused for twenty-four hours, every layer is cached and shared between outfits, retries reuse the idempotency key and respect Retry-After, and the key never leaves the server. Both checks were tuned on thirty-eight real results, then tested on fifteen new ones."
  },
  {
   "id": "close",

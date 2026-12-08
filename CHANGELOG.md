@@ -58,4 +58,4 @@ Times below are commit times (UTC); each entry lists what that commit contains. 
 - Placement check run on the 8 new misplacements: 7 flagged; the miss is documented (a grey band at the hips under the model's own tee also passes the colour check).
 - README/description: texture is not checked (the corduroy blazer loses its wales in all 5 results).
 - Today: rain chip next to the occasion switch, a shorter outfit collage, a "Rain: the jacket goes on top" reason; header pill now says "N free try-ons left".
-
+- Demo video re-recorded (1 credit) so it shows "New photo of this piece"; the live try-on is now the corduroy blazer over two pre-made layers (Work).

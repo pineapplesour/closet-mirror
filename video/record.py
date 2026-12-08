@@ -153,7 +153,7 @@ API = """<div style="font-size:38px;font-weight:800;letter-spacing:-.02em;margin
 <tr><td style="padding:8px 18px 8px 0;font-family:ui-monospace,monospace;color:#3182f6">GET /tryons/{id}</td><td>polled every 2.5 s; progress and time per layer on screen</td></tr>
 <tr><td style="padding:8px 18px 8px 0;color:#6b7684">Never pay twice</td><td>every layer cached by (person, garments so far); deterministic Idempotency-Key; retries honour Retry-After</td></tr>
 <tr><td style="padding:8px 18px 8px 0;color:#6b7684">Key on the server</td><td>Cloudflare Pages Function; public and judge credit pools</td></tr>
-<tr><td style="padding:8px 18px 8px 0;color:#6b7684">Checks, measured</td><td>tuned on 38 real results, then 7 new ones: placement 7/7 right (a misplacement flagged), colour 6/6</td></tr></table>
+<tr><td style="padding:8px 18px 8px 0;color:#6b7684">Checks, measured</td><td>tuned on 38 real results; then on 15 later ones placement 14/15 right, colour 6/6. Retrying a misplaced photo: 0 of 9 fixed</td></tr></table>
 <div style="font-size:18px;color:#6b7684;margin-top:24px">Narration is synthetic (edge-tts). Sample models are AI-generated, not real people. Garment photos: Wikimedia Commons, credited in the repo.</div>"""
 CLOSE = """<div style="font-size:64px;font-weight:800;line-height:1.12;letter-spacing:-.03em">Closet Mirror</div>
 <div style="font-size:38px;font-weight:700;line-height:1.25;margin-top:12px;color:#333d4b">Wear what you own.<br><span style="color:#3182f6">Try on only what you're missing.</span></div>
@@ -197,7 +197,8 @@ with sync_playwright() as p:
 
     def live(tick):
         click("[data-close]", tick, pause=0.8)
-        sel = "[data-try='s-bottom-denim-skirt,s-top-green-turtleneck']"
+        click("[data-occ=work]", tick, pause=1.0)
+        sel = "[data-try='s-bottom-cobalt-skirt,s-top-black-tshirt,s-outer-brown-corduroy-blazer']"
         F().locator(sel).scroll_into_view_if_needed(); wait(0.8, tick)
         click(sel, tick, pause=1.5)
         click("[data-run]", tick, pause=1.0)
@@ -237,7 +238,7 @@ with sync_playwright() as p:
         F().locator(".sheet button.btn >> nth=-1").click(); wait(0.7, tick)
         F().locator("[data-try][data-with-cand]").click(); wait(1.8, tick)
     def flag(tick):
-        move("#steps li.warn", tick); wait(1.5, tick); move("#err", tick); wait(1.0, tick); move("[data-retry]", tick)
+        move("#steps li.warn", tick); wait(1.5, tick); move("#err", tick); wait(1.0, tick); move("[data-replace]", tick); wait(1.0, tick); move("[data-retry]", tick)
     scene("flag", flag, pre=flag_pre)
 
     def me_pre(tick):
