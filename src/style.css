@@ -67,7 +67,7 @@ h3 { font-size: 17px; margin: 0; font-weight: 700; letter-spacing: -0.2px; }
 
 /* outfit cards */
 .outfit { background: #fff; border-radius: 20px; margin: 12px; overflow: hidden; }
-.collage { display: grid; grid-template-columns: repeat(var(--n, 2), 1fr); gap: 2px; background: var(--grey100); aspect-ratio: 16/9; }
+.collage { display: grid; grid-template-columns: repeat(var(--n, 2), 1fr); gap: 2px; background: var(--grey100); aspect-ratio: 2/1; }
 .collage img { width: 100%; height: 100%; object-fit: contain; background: #fff; padding: 8px; }
 .outfit .body { padding: 16px 20px 20px; }
 .score { font-size: 13px; font-weight: 700; color: var(--blue500); background: var(--blue50); border-radius: 8px; padding: 4px 8px; }
@@ -176,3 +176,5 @@ label.field { display: block; font-size: 13px; font-weight: 600; color: var(--gr
 .steps .cc.ok { color: var(--green500); }
 .steps .cc.off { color: var(--orange500); font-weight: 600; }
 .steps .cc .swatch { width: 12px; height: 12px; }
+.warn-note { background: var(--orange50); color: #a35200; border-radius: 12px; padding: 10px 12px; font-size: 13px; line-height: 1.5; margin-bottom: 10px; }
+.tile .miss { position: absolute; top: 6px; right: 6px; z-index: 1; width: 22px; height: 22px; border-radius: 11px; background: var(--orange500); color: #fff; font-weight: 700; font-size: 13px; display: grid; place-items: center; }

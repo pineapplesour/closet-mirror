@@ -47,7 +47,15 @@ Times below are commit times (UTC); each entry lists what that commit contains. 
 - **Output licence note.** Clothsy AI's published API docs and privacy policy (checked that day) don't claim rights in results and we found no separate terms; `public/samples/ATTRIBUTION.md` now says the pre-made looks are CC BY-SA "as far as we hold rights in them", because of the source photos' share-alike terms.
 - README: measured tables updated (45 steps, colour check, colour reading on photos with backgrounds), 40 tests.
 
-### 8 December 2026, after a73b45b (this commit)
+### 8 December 2026, commit 4a39771 (10:26 UTC)
 - **Demo video** recorded from the live site with the scripts in `video/` (`record.py` drives the app in a phone-sized frame and logs every `/api` call; `remux.py` adds narration and subtitles). Two takes, one live try-on each (2 credits); the second take is used, uncut.
 - README: note on how the project was built (AI coding assistant, every result image checked by eye, synthetic narration).
 - `tools/`: wording of the measurement notes (judged "by eye", not by a separate person).
+
+### 8 December 2026, 10:28-10:45 UTC
+- **Retry experiment** (`tools/retry_eval.py`, 8 credits, images in `tools/retry-results/`, write-up `tools/retry-data.md`): the three misplaced tops re-run with a title that spells out the garment kind, with the photo padded onto a larger canvas, with the top put on first, and on another model. 0 of 9 retries (counting the earlier re-roll) fixed it.
+- **"New photo of this piece"** replaces "Retry this step" as the main action on a flagged step; retrying the same photo stays as a small link with its cost. A flagged piece is remembered (`engineMiss`): "!" on its closet tile, a warning and "Try anyway" before its next paid try-on. "Replace photo" in the edit sheet; a replaced photo gets a new revision in the cache key (`stepRef`) so only looks with that piece are made again. 2 new chain tests (42).
+- Placement check run on the 8 new misplacements: 7 flagged; the miss is documented (a grey band at the hips under the model's own tee also passes the colour check).
+- README/description: texture is not checked (the corduroy blazer loses its wales in all 5 results).
+- Today: rain chip next to the occasion switch, a shorter outfit collage, a "Rain: the jacket goes on top" reason; header pill now says "N free try-ons left".
+

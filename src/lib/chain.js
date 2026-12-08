@@ -27,6 +27,20 @@ async function uploadedRef(record, store) {
   return { imageId: up.id };
 }
 
+/** An item's part of a cache key. A replaced photo gets a new rev, so old results aren't reused. */
+export const stepRef = (x) => (x.rev ? `${x.id}~${x.rev}` : x.id);
+
+/**
+ * Remember that the engine put this piece in the wrong place. Measured on our three misplacements:
+ * retrying the same photo never fixed it (0 of 9 retries with a clearer title, a padded photo,
+ * a different layer order or another model; tools/retry-data.md), so the app asks for a different
+ * photo instead of offering paid retries.
+ */
+async function markMiss(item, cacheKey) {
+  item.engineMiss = { at: new Date().toISOString(), step: cacheKey };
+  if (!item.candidate) await db.put("items", item);
+}
+
 let sampleIndex;
 async function sampleLooks() {
   sampleIndex ||= fetch("/samples/looks.json").then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
@@ -48,7 +62,7 @@ export async function runChain({ person, items, onStep = () => {}, signal }) {
   const samples0 = await sampleLooks();
   const live = [];
   for (let i = 0; i < order.length; i++) {
-    const k = `${person.key}|${order.slice(0, i + 1).map((x) => x.id).join("+")}`;
+    const k = `${person.key}|${order.slice(0, i + 1).map(stepRef).join("+")}`;
     if (!(await db.get("steps", k))?.blob && !(samples0[k] && !(await db.getKV(`skipSample:${k}`, false)))) live.push(i);
   }
   if (live.length) {
@@ -60,7 +74,7 @@ export async function runChain({ person, items, onStep = () => {}, signal }) {
   }
   for (let i = 0; i < order.length; i++) {
     const item = order[i];
-    const cacheKey = `${person.key}|${order.slice(0, i + 1).map((x) => x.id).join("+")}`;
+    const cacheKey = `${person.key}|${order.slice(0, i + 1).map(stepRef).join("+")}`;
     onStep({ index: i, total: order.length, item, state: "checking" });
 
     // 1) Already made on this device?
@@ -87,6 +101,7 @@ export async function runChain({ person, items, onStep = () => {}, signal }) {
       step = { id: cacheKey, blob, resultUrl: url, urlExpires: "9999-12-31T00:00:00Z", ms: samples[cacheKey].ms ?? null, at: new Date().toISOString(), sample: true, placement };
       await db.put("steps", step);
       if (!placement.ok) {
+        await markMiss(item, cacheKey);
         onStep({ index: i, total: order.length, item, state: "suspect", step });
         throw placementError(step, cacheKey);
       }
@@ -145,6 +160,7 @@ export async function runChain({ person, items, onStep = () => {}, signal }) {
     step = { id: cacheKey, blob, resultUrl: done.resultUrl, urlExpires: new Date(Date.now() + DAY).toISOString(), ms, tryonId: done.id, at: new Date().toISOString(), change, placement };
     await db.put("steps", step);
     if (!placement.ok) {
+      await markMiss(item, cacheKey);
       onStep({ index: i, total: order.length, item, state: "suspect", step });
       throw placementError(step, cacheKey);
     }
@@ -185,9 +201,10 @@ export async function retryStep(cacheKey) {
 }
 
 /** The user looked at a flagged step and is happy with it. */
-export async function acceptStep(cacheKey) {
+export async function acceptStep(cacheKey, item) {
   const s = await db.get("steps", cacheKey);
   if (s) { s.placement = { ...s.placement, accepted: true }; await db.put("steps", s); }
+  if (item?.engineMiss) { delete item.engineMiss; if (!item.candidate) await db.put("items", item); }
 }
 
 /** How many paid try-ons an outfit would need right now (cached / sample steps are free). */
@@ -196,7 +213,7 @@ export async function costOf(person, items) {
   const samples = await sampleLooks();
   let n = 0;
   for (let i = 0; i < order.length; i++) {
-    const key = `${person.key}|${order.slice(0, i + 1).map((x) => x.id).join("+")}`;
+    const key = `${person.key}|${order.slice(0, i + 1).map(stepRef).join("+")}`;
     const s = await db.get("steps", key);
     if (!s?.blob && !(samples[key] && !(await db.getKV(`skipSample:${key}`, false)))) n++;
   }

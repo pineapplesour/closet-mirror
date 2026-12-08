@@ -118,3 +118,24 @@ test("a pre-made sample marked misplaced is flagged; Retry runs it live, Looks f
   await m.runChain({ person: sample, items: [jeans] });
   assert.equal(api.starts.length, 1, "retry ran live");
 });
+
+test("a misplaced piece is remembered (the app then asks for a new photo); Looks fine forgets it", async () => {
+  reset();
+  const sample = { key: "sample-z", blob: new Blob(["s"]), consent: true, consentAt: "2026-12-05T00:00:00Z" };
+  const blouse = item("blouse", "top");
+  api.looks = { "sample-z|blouse": { file: "/samples/looks/c.jpg", ms: 1000, placement: { ok: false, why: "This top seems to have landed on the lower body." } } };
+  const m = await import("../src/lib/chain.js?miss");
+  await assert.rejects(m.runChain({ person: sample, items: [blouse] }), (e) => e.code === "PLACEMENT");
+  assert.equal(blouse.engineMiss.step, "sample-z|blouse");
+  await m.acceptStep("sample-z|blouse", blouse);
+  assert.equal(blouse.engineMiss, undefined);
+});
+
+test("a replaced garment photo gets a new cache key, so the old result isn't reused", async () => {
+  reset();
+  const shirt = item("shirt", "top");
+  await runChain({ person, items: [jeans, shirt] });
+  assert.equal(await costOf(person, [jeans, shirt]), 0);
+  const replaced = { ...shirt, rev: "abc123", blob: new Blob(["new photo"]) };
+  assert.equal(await costOf(person, [jeans, replaced]), 1, "only the shirt step runs again");
+});

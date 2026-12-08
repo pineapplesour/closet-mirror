@@ -1,0 +1,58 @@
+{
+ "title|sample-ava|s-bottom-denim-skirt+s-top-sage-knit": {
+  "status": "success",
+  "ms": 28891,
+  "file": "title-s-top-sage-knit.jpg",
+  "title": "Sage green short-sleeve knit top (a top, worn on the upper body and tucked or over the waistband)",
+  "before": "/samples/looks/23979e70d46183cb.jpg"
+ },
+ "title|sample-ava|s-bottom-black-trousers+s-top-cobalt-blouse": {
+  "status": "success",
+  "ms": 19968,
+  "file": "title-s-top-cobalt-blouse.jpg",
+  "title": "Cobalt blue short-sleeve blouse (a top, worn on the upper body and tucked or over the waistband)",
+  "before": "/samples/looks/10729045b7dc6831.jpg"
+ },
+ "title|sample-ava|s-bottom-cobalt-skirt+s-top-white-blouse": {
+  "status": "success",
+  "ms": 20373,
+  "file": "title-s-top-white-blouse.jpg",
+  "title": "White short-sleeve camp-collar blouse (a top, worn on the upper body and tucked or over the waistband)",
+  "before": "/samples/looks/d4d315222596e045.jpg"
+ },
+ "pad|sample-ava|s-bottom-denim-skirt+s-top-sage-knit": {
+  "status": "success",
+  "ms": 15960,
+  "file": "pad-s-top-sage-knit.jpg",
+  "title": "Sage green short-sleeve knit top",
+  "before": "/samples/looks/23979e70d46183cb.jpg"
+ },
+ "pad|sample-ava|s-bottom-black-trousers+s-top-cobalt-blouse": {
+  "status": "success",
+  "ms": 16162,
+  "file": "pad-s-top-cobalt-blouse.jpg",
+  "title": "Cobalt blue short-sleeve blouse",
+  "before": "/samples/looks/10729045b7dc6831.jpg"
+ },
+ "pad|sample-ava|s-bottom-cobalt-skirt+s-top-white-blouse": {
+  "status": "success",
+  "ms": 20170,
+  "file": "pad-s-top-white-blouse.jpg",
+  "title": "White short-sleeve camp-collar blouse",
+  "before": "/samples/looks/d4d315222596e045.jpg"
+ },
+ "topfirst|sample-ava+s-top-white-blouse": {
+  "status": "success",
+  "ms": 19289,
+  "file": "topfirst-s-top-white-blouse.jpg",
+  "title": "White short-sleeve camp-collar blouse",
+  "before": "/samples/people/ava.jpg"
+ },
+ "topfirst|sample-nia+s-top-white-blouse": {
+  "status": "success",
+  "ms": 19470,
+  "file": "topfirst-nia-s-top-white-blouse.jpg",
+  "title": "White short-sleeve camp-collar blouse",
+  "before": "/samples/people/nia.jpg"
+ }
+}

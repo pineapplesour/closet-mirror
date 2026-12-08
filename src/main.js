@@ -68,7 +68,7 @@ function header() {
   const st = S.status;
   const pill = !st ? `<span class="pill">…</span>`
     : st.mock ? `<span class="pill">Offline demo</span>`
-    : `<span class="pill live" title="Live try-ons left for you today"><span class="dot"></span>${st.visitorLeft} live try-ons${st.judge ? " · judge" : ""}</span>`;
+    : `<span class="pill live" title="Live try-ons left for you today"><span class="dot"></span>${st.visitorLeft} free try-on${st.visitorLeft === 1 ? "" : "s"} left${st.judge ? " · judge" : ""}</span>`;
   return `<header class="top"><div class="brand"><img src="/icon.svg" alt="" />Closet Mirror</div>${pill}</header>`;
 }
 
@@ -111,11 +111,11 @@ function viewToday() {
         <input type="range" min="-10" max="35" step="1" value="${c.tempC}" data-ctx="tempC" aria-label="Temperature" />
       </div>
     </div>
-    <div class="chips" style="margin-top:10px">
-      <button class="chip" data-ctx-toggle="rain" aria-pressed="${!!c.rain}">☔ Rain</button>
-    </div>
-    <div class="seg" style="margin-top:12px" role="group" aria-label="Occasion">
-      ${["casual", "work", "evening"].map((o) => `<button data-occ="${o}" aria-pressed="${c.occasion === o}">${o[0].toUpperCase() + o.slice(1)}</button>`).join("")}
+    <div class="row" style="margin-top:12px;gap:8px">
+      <button class="chip" style="flex:none" data-ctx-toggle="rain" aria-pressed="${!!c.rain}">☔ Rain</button>
+      <div class="seg" style="flex:1" role="group" aria-label="Occasion">
+        ${["casual", "work", "evening"].map((o) => `<button data-occ="${o}" aria-pressed="${c.occasion === o}">${o[0].toUpperCase() + o.slice(1)}</button>`).join("")}
+      </div>
     </div>
   </div>
   ${outfits.length ? outfits.map(outfitCard).join("") : `<div class="section"><div class="empty">Add at least one top and one bottom (or a dress) to get outfits.</div><button class="btn" data-go="closet">Open closet</button></div>`}`;
@@ -132,7 +132,7 @@ function outfitCard(o, i) {
       <div class="factors">${g.factors.map((f) => `<span class="factor ${f.level}">${f.level === "good" ? "✓" : f.level === "fair" ? "~" : "✗"} ${f.label}</span>`).join("")}</div>
       <div class="row" style="margin-top:16px">
         <button class="btn" data-try="${ids}">See it on me</button>
-        <button class="btn ghost sm" style="height:56px" data-wore="${ids}" title="Log this outfit as worn today">Wore it</button>
+        <button class="btn ghost sm" style="height:56px;white-space:nowrap" data-wore="${ids}" title="Log this outfit as worn today">Wore it</button>
       </div>
     </div></article>`;
 }
@@ -152,7 +152,7 @@ function viewCloset() {
     ${S.closet.length ? "" : `<div class="empty"><div class="em">🧺</div>Start with 5-10 everyday pieces:<br/>a few tops, a couple of bottoms, a jacket.</div>
       <button class="btn secondary" data-act="sample-closet" style="margin-bottom:16px">Load a sample closet</button>`}
     ${groups.map(([c, list]) => `<div class="cat-title">${CAT_LABEL[c]} <span class="muted">${list.length || ""}</span></div>
-      <div class="grid">${list.map((it) => `<button class="tile" data-edit="${it.id}">${itemImg(it)}<div class="cap"><span class="swatch" style="background:${hex(it.color.rgb)}"></span><span>${esc(it.title)}</span></div></button>`).join("")}
+      <div class="grid">${list.map((it) => `<button class="tile" data-edit="${it.id}">${it.engineMiss ? `<span class="miss" title="The try-on engine misplaced this photo">!</span>` : ""}${itemImg(it)}<div class="cap"><span class="swatch" style="background:${hex(it.color.rgb)}"></span><span>${esc(it.title)}</span></div></button>`).join("")}
       <button class="tile add" data-add="${c}"><b>+</b>Add</button></div>`).join("")}
   </div>`;
 }
@@ -316,7 +316,7 @@ async function addItemSheet(category = "top", existing = null, { candidate = fal
       ${candidate ? `<label class="field" for="f-price">Price (optional)</label><input id="f-price" class="input" inputmode="decimal" placeholder="$" value="${esc(it.price ?? "")}" />` : ""}
       <div style="height:18px"></div>
       <button class="btn" data-save>${candidate ? "Check this piece" : existing ? "Save" : "Add to closet"}</button>
-      ${existing ? `<div style="height:8px"></div><button class="btn ghost" data-del>Remove from closet</button>` : ""}`;
+      ${existing ? `<div style="height:8px"></div>${it.engineMiss ? `<div class="warn-note">⚠ The try-on engine put this piece in the wrong place. A different photo usually helps more than a retry.</div>` : ""}<button class="btn ghost" data-replace-photo>Replace photo</button><div style="height:8px"></div><button class="btn ghost" data-del>Remove from closet</button>` : ""}`;
   };
   sheet(`<h2>${candidate ? "The piece you're considering" : existing ? "Edit piece" : "Add a piece"}</h2><div class="form"></div>`, (root, close) => {
     draw(root);
@@ -357,6 +357,8 @@ async function addItemSheet(category = "top", existing = null, { candidate = fal
         close();
         render();
         toast(existing ? "Saved" : `Added ${it.title}`);
+      } else if ("replacePhoto" in t.dataset) {
+        if (await replacePhoto(it)) { close(); render(); toast("Photo replaced"); }
       } else if ("del" in t.dataset) {
         await db.del("items", it.id);
         S.closet = await db.all("items");
@@ -365,6 +367,22 @@ async function addItemSheet(category = "top", existing = null, { candidate = fal
       }
     });
   });
+}
+
+/**
+ * New photo for a piece the engine misplaced. The colour is read again, uploaded ids are dropped and
+ * the piece gets a new rev, so every look with it is made again from the new photo (chain.js stepRef).
+ */
+async function replacePhoto(it) {
+  const f = await pickFile();
+  if (!f) return false;
+  const blob = (await prepareJpeg(f)).blob;
+  const read = await garmentColor(blob);
+  Object.assign(it, { blob, rev: await sha16(blob), photoRgb: read.rgb, color: { rgb: read.rgb, name: read.name, neutral: read.neutral } });
+  delete it.clothsyId; delete it.clothsyExpires; delete it.engineMiss;
+  if (it.candidate) S.candidate = it;
+  else { await db.put("items", it); S.closet = await db.all("items"); }
+  return true;
 }
 
 async function ensurePhoto() {
@@ -458,7 +476,8 @@ async function openMirror(ids, { withCandidate = false } = {}) {
   const cost = await costOf(person, items);
   const title = order.map((x) => x.title).join(" + ");
   const state = order.map(() => ({ state: "todo", ms: 0 }));
-  let finalBlob = null, error = null, running = false, suspect = null;
+  let finalBlob = null, error = null, running = false, suspect = null, suspectItem = null;
+  const missed = order.filter((x) => x.engineMiss);
 
   sheet(`<div class="spread"><h2>Mirror</h2><span class="badge">${cost ? `${cost} try-on${cost > 1 ? "s" : ""}` : "Saved · free"}</span></div>
     <p class="muted" style="margin:4px 0 12px">${esc(title)}</p>
@@ -488,8 +507,8 @@ async function openMirror(ids, { withCandidate = false } = {}) {
       root.querySelector("#err").innerHTML = error ? `<div class="err">${esc(error)}</div>` : "";
       root.querySelector("#actions").innerHTML = finalBlob
         ? `<div class="row"><button class="btn" data-wore-now>I'm wearing this today</button><button class="btn ghost sm" style="height:56px" data-close>Done</button></div><p class="muted" style="text-align:center;margin-top:8px">Saved to Looks. Drag the image to compare.</p>`
-        : running ? "" : suspect ? `<div class="row"><button class="btn" data-retry>Retry this step</button><button class="btn ghost sm" style="height:56px" data-accept>Looks fine</button></div><p class="muted" style="text-align:center;margin-top:8px">Retrying uses 1 try-on. Failed ones are refunded.</p>`
-        : `<button class="btn" data-run>${error ? "Try again" : cost ? `Dress me (${cost} try-on${cost > 1 ? "s" : ""})` : "Show me"}</button>`;
+        : running ? "" : suspect ? `<div class="row"><button class="btn" data-replace>New photo of this piece</button><button class="btn ghost sm" style="height:56px;white-space:nowrap" data-accept>Looks fine</button></div><p class="muted" style="text-align:center;margin-top:8px"><button class="link" data-retry>Retry the same photo anyway (1 try-on)</button></p>`
+        : `${missed.length && cost ? `<div class="warn-note">⚠ ${esc(missed.map((x) => x.title).join(", "))}: the engine put ${missed.length > 1 ? "these" : "this"} in the wrong place before. A new photo of the piece works better than trying the same one again.</div>` : ""}<button class="btn" data-run>${error ? "Try again" : missed.length && cost ? "Try anyway" : cost ? `Dress me (${cost} try-on${cost > 1 ? "s" : ""})` : "Show me"}</button>`;
     };
     const run = async () => {
       running = true; error = null; suspect = null; draw();
@@ -510,7 +529,9 @@ async function openMirror(ids, { withCandidate = false } = {}) {
       } catch (e) {
         if (e.code === "PLACEMENT") {
           suspect = e.cacheKey;
-          error = `${e.message} The engine sometimes misreads a garment photo. Retry, or keep it if it looks right to you.`;
+          suspectItem = order[state.findIndex((s) => s.state === "suspect")];
+          // Measured (tools/retry-data.md): retrying a misplaced garment photo fixed 0 of 9 attempts.
+          error = `${e.message} The engine misread this garment photo. Retrying the same photo didn't fix it in any of our 9 tests, so try a different photo of the piece instead. Or keep it if it looks right to you.`;
         } else {
           const i = state.findIndex((s) => !["done", "cached"].includes(s.state));
           if (i >= 0) state[i].state = "failed";
@@ -524,7 +545,10 @@ async function openMirror(ids, { withCandidate = false } = {}) {
       if (!t) return;
       if ("run" in t.dataset) run();
       if ("retry" in t.dataset && suspect) { await retryStep(suspect); run(); }
-      if ("accept" in t.dataset && suspect) { await acceptStep(suspect); run(); }
+      if ("accept" in t.dataset && suspect) { await acceptStep(suspect, suspectItem); run(); }
+      if ("replace" in t.dataset && suspectItem) {
+        if (await replacePhoto(suspectItem)) { close(); render(); openMirror(order.map((x) => x.id).join(","), { withCandidate }); }
+      }
       if ("close" in t.dataset) { close(); render(); }
       if ("woreNow" in t.dataset) { await logWorn(order.map((x) => x.id), ids); close(); render(); }
     });

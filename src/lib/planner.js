@@ -103,6 +103,8 @@ export function scoreOutfit(items, ctx = {}) {
     else if (warmth > target + 1) reasons.push(`Might be warm for ${Math.round(ctx.tempC)}°C`);
     else reasons.push(`Right weight for ${Math.round(ctx.tempC)}°C`);
   }
+  const outer = items.find((x) => x.category === "outer");
+  if (ctx.rain && outer) reasons.push(`Rain: the ${outer.title.toLowerCase()} goes on top`);
   const stale = fresh.per.filter((p) => p.days != null && p.days < 3);
   if (stale.length) reasons.push(`You wore the ${stale[0].item.title.toLowerCase()} ${stale[0].days === 0 ? "today" : stale[0].days + "d ago"}`);
   const never = fresh.per.filter((p) => p.days == null);

@@ -58,7 +58,10 @@ your photo --(trousers)--> look 1 --(shirt)--> look 2 --(coat)--> look 3
    person's bounding box (pixels that stand out from the background colour), then measures the change in a
    torso band (18-50 % of the person's height) and a legs band (52-92 %) - `src/lib/placement.js`, rules in
    `placementVerdict` in `src/lib/planner.js`. A top that changed the legs, or trousers that changed the torso,
-   is flagged with *Retry this step* / *Looks fine* instead of being layered over silently.
+   is flagged instead of being layered over silently. Because retrying the same garment photo never fixed a
+   misplacement in our tests (0 of 9, below), the main action is *New photo of this piece*; the piece is
+   remembered as misplaced (a "!" on its closet tile and a warning before the next paid try-on with it), and a
+   replaced photo gets a new revision in the cache key so only the looks with that piece are made again.
    A **colour check** then compares the garment as worn (pixels that changed in its body band, three colour
    clusters) with the colour read from the garment photo (`src/lib/colorcheck.js`); a different colour is
    shown next to the step with both swatches. It never blocks.
@@ -79,12 +82,18 @@ All numbers are from real Clothsy AI results made while building this (sample mo
 | Same outfit again, or another outfit sharing the same first layers | instant for the shared layers (cached), no credit |
 | Placement check on 45 real results (4 sample models) | 42 placed right, all passed; 3 misplacements (a cobalt blouse, a sage knit and a white blouse rendered as skirts), all flagged. Same on simulated wide and off-centre framings, where the old fixed-row check got 40/45 and 36/45. The 1.5x margin was tuned on the first 38; the 7 made afterwards (one misplaced) were all judged right - see [tools/placement-check-data.md](tools/placement-check-data.md) |
 | Colour check on the 42 correctly placed results | all 42 kept the colour of the garment photo and passed; simulated recolours caught 42/42 (hue turned 90 or 180 degrees) and 37/42 (45 degrees). Limit set on the first 36, the 6 later ones passed - see [tools/color-check-data.md](tools/color-check-data.md) |
+| Retrying a misplaced garment (the 3 misplacements above) | **0 of 9 retries fixed it**: same request re-rolled, a title spelling out "a top, worn on the upper body", the photo padded onto a larger white square, the top put on before the bottom, a different model - all came back as skirts (one as a grey band at the hips). The problem is tied to the photo. The placement check flagged 7 of these 8 new misplacements; the one it missed (the band at the hips, under the model's own tee) also passed the colour check - see [tools/retry-data.md](tools/retry-data.md) |
 | Colour reading on 29 ordinary photos with backgrounds (hangers, doors, studio backdrops) | first reading right 24/29 (23/29 before 8 December); right colour among the one-tap choices 26/29 - see [tools/color-photo-data.md](tools/color-photo-data.md) |
 
 What we learned about inputs: garments photographed on a dark dress form were sometimes read as the wrong
-type of garment. Cutting the garment out onto white fixed most of them, but two short-sleeve tops still came
-back as skirts, even after a re-run. Those two are kept in the sample shop on purpose, flagged, so you can
+type of garment. Cutting the garment out onto white fixed most of them, but three short-sleeve tops still came
+back as skirts, whatever we changed (above). They are kept in the sample shop on purpose, flagged, so you can
 see the placement check without spending a credit.
+
+What the checks don't see: **texture**. The dark-brown corduroy blazer came out as smooth, velvet-like
+fabric in all 5 of its results (the wales are gone); its colour is right, so the colour check passes it. The
+two checks look at where the change is and what colour it is, not at fabric detail, and neither can tell a new
+garment from the old one changed (the miss above). The on-screen caption says real fit, colour and drape may differ.
 
 ## Architecture
 
@@ -138,12 +147,12 @@ two outfits each, up to three layers. Three of them are real misplacements kept 
 
 ## Tests
 
-`npm test` runs 40 Node tests with no network and no key:
+`npm test` runs 42 Node tests with no network and no key:
 
 | File | Covers |
 | --- | --- |
 | `test/planner.test.js` | colour naming and harmony, outfit ranking, buy analysis and its closet-relative threshold, gap finder |
-| `test/chain.test.js` | layered try-on against an in-memory IndexedDB and a fake API: layer order, results fed forward, shared paid steps, stable idempotency keys across a 503 retry, a fresh key after a failed try-on, upload fallback after `IMAGE_DOWNLOAD_FAILED`, pre-made sample looks |
+| `test/chain.test.js` | layered try-on against an in-memory IndexedDB and a fake API: layer order, results fed forward, shared paid steps, stable idempotency keys across a 503 retry, a fresh key after a failed try-on, upload fallback after `IMAGE_DOWNLOAD_FAILED`, pre-made sample looks, a misplaced piece remembered until "Looks fine", a replaced photo re-running only its steps |
 | `test/server.test.js` | consent record required, malformed idempotency keys, a retried click counted once, per-visitor and daily caps, judge reserve, hard floor, `Retry-After` pass-through, result-proxy allow-list |
 | `test/placement.test.js` | person box, torso/legs verdicts for full-frame, off-centre and wide shots |
 | `test/colorcheck.test.js` | worn colour vs garment colour, newly shown skin not mistaken for the garment, "too little change to tell", Lab round trip |
