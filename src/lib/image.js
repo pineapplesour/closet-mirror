@@ -3,6 +3,7 @@
 // and read a garment's dominant colour from a small copy.
 import { dominantColor, nameColor } from "./color.js";
 import { bandChange } from "./placement.js";
+import { wornColor, colorVerdict } from "./colorcheck.js";
 
 export async function loadBitmap(blob) {
   if ("createImageBitmap" in window) {
@@ -69,4 +70,22 @@ export async function bodyBandChange(beforeBlob, afterBlob) {
   const [a, b] = await Promise.all([grey(beforeBlob), grey(afterBlob)]);
   const { upper, lower } = bandChange(a, b, 48, 64);
   return { upper, lower };
+}
+
+async function rgbSmall(blob, w = 48, h = 64) {
+  const bmp = await loadBitmap(blob);
+  const c = document.createElement("canvas");
+  c.width = w; c.height = h;
+  const g = c.getContext("2d", { willReadFrequently: true });
+  g.drawImage(bmp, 0, 0, w, h);
+  const d = g.getImageData(0, 0, w, h).data;
+  const out = new Uint8Array(w * h * 3);
+  for (let i = 0; i < w * h; i++) { out[i * 3] = d[i * 4]; out[i * 3 + 1] = d[i * 4 + 1]; out[i * 3 + 2] = d[i * 4 + 2]; }
+  return out;
+}
+
+/** Did the garment keep the colour of its photo? (see colorcheck.js) */
+export async function colorCheck(beforeBlob, afterBlob, category, garmentRgb) {
+  const [a, b] = await Promise.all([rgbSmall(beforeBlob), rgbSmall(afterBlob)]);
+  return colorVerdict(garmentRgb, wornColor(a, b, 48, 64, category));
 }

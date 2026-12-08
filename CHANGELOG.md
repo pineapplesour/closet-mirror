@@ -23,4 +23,8 @@ Times are UTC unless marked. The submission period opened on 8 December 2026 at 
 - **Sources in the app.** Me → Sources credits Clothsy AI, the AI-generated sample models, Wikimedia Commons photos and Open-Meteo; Today credits Open-Meteo when live weather is used.
 
 ## During the submission period (from 8 December 2026, 09:00 UTC)
-- _Entries added as work continues._
+
+### 8 December 2026, 09:15-09:30 UTC
+- **Colour check after every try-on step.** `src/lib/colorcheck.js` finds the garment as worn (pixels that changed in the body band where it belongs, three colour clusters) and compares it with the colour read from the garment photo, lightness counting half. Over the limit, the step shows both swatches and "colour came out different"; it never blocks. Runs on live, saved and pre-made steps (`src/lib/chain.js`, `test/colorcheck.test.js`).
+- **Measured on all 36 real results, plus simulated recolours** (`tools/color_pairs.py`, `tools/color-eval.mjs`, `tools/color-check-data.md`): 36/36 agree with a person; recolours of 90 and 180 degrees caught 36/36, 45 degrees 31/36. The limit was tuned on the same results; stated in the doc.
+- **Sample catalogue colours corrected.** The first version of the check (against catalogue colours) flagged 12 of 36 results; every one turned out to be a hand-typed catalogue colour that didn't match its photo, not an engine error. Items now carry `photoRgb` (read from the photo); four names/colours were fixed: oatmeal → heather khaki sweater, olive → taupe chore jacket, periwinkle → indigo dress, brown blazer colour darkened to match.

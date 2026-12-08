@@ -171,3 +171,7 @@ label.field { display: block; font-size: 13px; font-weight: 600; color: var(--gr
   body { background: var(--grey200); }
   #app { background: var(--grey100); box-shadow: 0 0 0 1px var(--grey200); }
 }
+.steps .cc { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; margin-top: 2px; }
+.steps .cc.ok { color: var(--green500); }
+.steps .cc.off { color: var(--orange500); font-weight: 600; }
+.steps .cc .swatch { width: 12px; height: 12px; }

@@ -8,6 +8,11 @@
    40,
    75
   ],
+  "photoRgb": [
+   19,
+   19,
+   24
+  ],
   "warmth": 2,
   "formality": 2,
   "src": "/samples/garments/bottom-navy-trousers.jpg",
@@ -22,6 +27,11 @@
    190,
    160
   ],
+  "photoRgb": [
+   157,
+   139,
+   108
+  ],
   "warmth": 3,
   "formality": 2,
   "src": "/samples/garments/outer-beige-trench.jpg",
@@ -29,12 +39,17 @@
  },
  {
   "id": "s-dress-periwinkle-sleeveless",
-  "title": "Periwinkle sleeveless tie-waist dress",
+  "title": "Indigo sleeveless tie-waist dress",
   "category": "dress",
   "rgb": [
-   180,
-   165,
-   210
+   55,
+   59,
+   101
+  ],
+  "photoRgb": [
+   55,
+   59,
+   101
   ],
   "warmth": 1,
   "formality": 2,
@@ -50,6 +65,11 @@
    235,
    228
   ],
+  "photoRgb": [
+   176,
+   180,
+   175
+  ],
   "warmth": 1,
   "formality": 2,
   "src": "/samples/garments/top-white-blouse.jpg",
@@ -64,6 +84,11 @@
    150,
    122
   ],
+  "photoRgb": [
+   103,
+   101,
+   78
+  ],
   "warmth": 2,
   "formality": 1,
   "src": "/samples/garments/top-sage-knit.jpg",
@@ -77,6 +102,11 @@
    40,
    80,
    180
+  ],
+  "photoRgb": [
+   23,
+   60,
+   139
   ],
   "warmth": 1,
   "formality": 2,

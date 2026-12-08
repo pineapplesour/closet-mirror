@@ -7,7 +7,7 @@
 import { db } from "./db.js";
 import { api, withRetry, pollTryOn, ApiError } from "./api.js";
 import { layerOrder, placementVerdict } from "./planner.js";
-import { bodyBandChange } from "./image.js";
+import { bodyBandChange, colorCheck } from "./image.js";
 
 const DAY = 864e5;
 const fresh = (iso, margin = 30 * 60e3) => iso && Date.parse(iso) - margin > Date.now();
@@ -70,6 +70,7 @@ export async function runChain({ person, items, onStep = () => {}, signal }) {
       throw placementError(step, cacheKey);
     }
     if (step?.blob) {
+      await checkColour(step, prev ? prev.blob : person.blob, item);
       steps.push(step);
       onStep({ index: i, total: order.length, item, state: "cached", step });
       prev = step;
@@ -89,6 +90,7 @@ export async function runChain({ person, items, onStep = () => {}, signal }) {
         onStep({ index: i, total: order.length, item, state: "suspect", step });
         throw placementError(step, cacheKey);
       }
+      await checkColour(step, prev ? prev.blob : person.blob, item);
       steps.push(step);
       onStep({ index: i, total: order.length, item, state: "cached", step });
       prev = step;
@@ -146,11 +148,25 @@ export async function runChain({ person, items, onStep = () => {}, signal }) {
       onStep({ index: i, total: order.length, item, state: "suspect", step });
       throw placementError(step, cacheKey);
     }
+    await checkColour(step, prev ? prev.blob : person.blob, item);
     steps.push(step);
     onStep({ index: i, total: order.length, item, state: "done", step });
     prev = step;
   }
   return { order, steps, final: steps[steps.length - 1] };
+}
+
+/**
+ * Colour check for a finished step: compares the garment as worn with the colour read from the
+ * garment photo (the image the engine saw), not with the name the user gave it. Never blocks.
+ */
+async function checkColour(step, beforeBlob, item) {
+  const rgb = item.photoRgb || item.color?.rgb;
+  if (!rgb || step.color) return step;
+  step.color = await colorCheck(beforeBlob, step.blob, item.category, rgb).catch(() => ({ known: false }));
+  step.color.garment = rgb;
+  await db.put("steps", step);
+  return step;
 }
 
 function placementError(step, cacheKey) {

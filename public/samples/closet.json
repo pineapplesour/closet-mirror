@@ -8,6 +8,11 @@
    244,
    240
   ],
+  "photoRgb": [
+   210,
+   214,
+   212
+  ],
   "warmth": 1,
   "formality": 1,
   "src": "/samples/garments/top-white-tshirt.jpg",
@@ -24,6 +29,11 @@
    24,
    26
   ],
+  "photoRgb": [
+   31,
+   31,
+   31
+  ],
   "warmth": 1,
   "formality": 1,
   "src": "/samples/garments/top-black-tshirt.jpg"
@@ -36,6 +46,11 @@
    150,
    190,
    230
+  ],
+  "photoRgb": [
+   183,
+   191,
+   203
   ],
   "warmth": 2,
   "formality": 2,
@@ -50,18 +65,28 @@
    85,
    55
   ],
+  "photoRgb": [
+   30,
+   53,
+   44
+  ],
   "warmth": 3,
   "formality": 2,
   "src": "/samples/garments/top-green-turtleneck.jpg"
  },
  {
   "id": "s-top-oatmeal-sweater",
-  "title": "Oatmeal knit turtleneck sweater",
+  "title": "Heather khaki knit turtleneck sweater",
   "category": "top",
   "rgb": [
-   210,
-   190,
-   160
+   127,
+   118,
+   101
+  ],
+  "photoRgb": [
+   127,
+   118,
+   101
   ],
   "warmth": 3,
   "formality": 1,
@@ -75,6 +100,11 @@
    75,
    100,
    140
+  ],
+  "photoRgb": [
+   67,
+   87,
+   111
   ],
   "warmth": 2,
   "formality": 1,
@@ -92,6 +122,11 @@
    24,
    26
   ],
+  "photoRgb": [
+   13,
+   13,
+   13
+  ],
   "warmth": 2,
   "formality": 3,
   "src": "/samples/garments/bottom-black-trousers.jpg"
@@ -104,6 +139,11 @@
    40,
    80,
    180
+  ],
+  "photoRgb": [
+   17,
+   45,
+   131
   ],
   "warmth": 1,
   "formality": 2,
@@ -118,6 +158,11 @@
    100,
    140
   ],
+  "photoRgb": [
+   50,
+   79,
+   101
+  ],
   "warmth": 1,
   "formality": 1,
   "src": "/samples/garments/bottom-denim-skirt.jpg"
@@ -131,18 +176,28 @@
    165,
    195
   ],
+  "photoRgb": [
+   134,
+   139,
+   141
+  ],
   "warmth": 2,
   "formality": 1,
   "src": "/samples/garments/outer-acidwash-denim-jacket.jpg"
  },
  {
   "id": "s-outer-olive-jacket",
-  "title": "Olive cotton chore jacket",
+  "title": "Taupe cotton chore jacket",
   "category": "outer",
   "rgb": [
-   95,
-   100,
-   55
+   88,
+   76,
+   67
+  ],
+  "photoRgb": [
+   88,
+   76,
+   67
   ],
   "warmth": 2,
   "formality": 1,
@@ -153,9 +208,14 @@
   "title": "Dark brown corduroy blazer",
   "category": "outer",
   "rgb": [
-   110,
-   75,
-   50
+   52,
+   36,
+   28
+  ],
+  "photoRgb": [
+   12,
+   9,
+   8
   ],
   "warmth": 2,
   "formality": 3,
@@ -170,6 +230,11 @@
    40,
    75
   ],
+  "photoRgb": [
+   26,
+   44,
+   78
+  ],
   "warmth": 2,
   "formality": 2,
   "src": "/samples/garments/dress-navy-shirtdress.jpg"
@@ -182,6 +247,11 @@
    140,
    142,
    146
+  ],
+  "photoRgb": [
+   95,
+   94,
+   94
   ],
   "warmth": 2,
   "formality": 3,

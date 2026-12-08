@@ -284,8 +284,11 @@ async function addItemSheet(category = "top", existing = null, { candidate = fal
   }
   // Sample-shop items carry their catalogue colour; anything uploaded is read from the photo.
   const color = existing?.color || (preset.rgb ? { rgb: preset.rgb, ...nameColor(preset.rgb) } : await garmentColor(blob));
+  // photoRgb = the colour as read from the photo (what the try-on engine sees). It stays as read even if
+  // the user corrects the colour name below; the colour check after a try-on compares against it.
+  const photoRgb = existing?.photoRgb || preset.photoRgb || (preset.rgb ? null : color.rgb);
   const it = existing ? { ...existing } : {
-    id: preset.id || "it-" + (await sha16(blob)), title: preset.title || "", category: preset.category || category, color,
+    id: preset.id || "it-" + (await sha16(blob)), title: preset.title || "", category: preset.category || category, color, photoRgb,
     warmth: preset.warmth || 2, formality: preset.formality || 1, price: preset.price || null, blob, wears: [], added: today(),
   };
   const opts = (name, labels, val, offset = 1) => `<div class="seg" role="group">${labels.map((l, i) => `<button type="button" data-f="${name}" data-v="${i + offset}" aria-pressed="${val === i + offset}">${l}</button>`).join("")}</div>`;
@@ -460,7 +463,12 @@ async function openMirror(ids, { withCandidate = false } = {}) {
         const s = state[i];
         const cls = s.state === "done" || s.state === "cached" ? "done" : s.state === "failed" ? "fail" : s.state === "suspect" ? "warn" : ["running", "uploading", "waiting", "checking"].includes(s.state) ? "run" : "";
         const label = { todo: "Waiting", checking: "Checking saved looks", uploading: "Sending photos", waiting: "Busy, retrying", running: "Dressing", done: s.checked ? "Done · placement checked" : "Done", cached: s.sample ? "Pre-made sample" : "Saved earlier", failed: "Failed", suspect: "Placement looks off" }[s.state];
-        return `<li class="${cls}"><span class="st">${cls === "done" ? "✓" : cls === "warn" ? "!" : i + 1}</span>${itemImg(it, "thumb")}<div><div>${esc(it.title)}</div><div class="muted">${label}</div></div><span class="ms">${s.ms ? (s.ms / 1000).toFixed(1) + "s" : ""}</span></li>`;
+        // Colour check never blocks: a different colour is shown next to the step so the user can judge.
+        const c = s.color;
+        const colourNote = !c?.known || !["done", "cached"].includes(s.state) ? ""
+          : c.ok ? `<span class="cc ok" title="Difference ${c.delta} (limit 15)">✓ colour matches the garment photo</span>`
+          : `<span class="cc off" title="Difference ${c.delta} (limit 15)"><span class="swatch" style="background:${hex(c.garment)}"></span>→<span class="swatch" style="background:${hex(c.worn)}"></span> colour came out different</span>`;
+        return `<li class="${cls}"><span class="st">${cls === "done" ? "✓" : cls === "warn" ? "!" : i + 1}</span>${itemImg(it, "thumb")}<div><div>${esc(it.title)}</div><div class="muted">${label}</div>${colourNote ? `<div>${colourNote}</div>` : ""}</div><span class="ms">${s.ms ? (s.ms / 1000).toFixed(1) + "s" : ""}</span></li>`;
       }).join("");
       root.querySelector("#err").innerHTML = error ? `<div class="err">${esc(error)}</div>` : "";
       root.querySelector("#actions").innerHTML = finalBlob
@@ -474,7 +482,7 @@ async function openMirror(ids, { withCandidate = false } = {}) {
         const res = await runChain({
           person, items,
           onStep: (ev) => {
-            state[ev.index] = { ...state[ev.index], state: ev.state, ms: ev.step?.ms ?? ev.ms ?? state[ev.index].ms, blob: ev.step?.blob || state[ev.index].blob, sample: ev.step?.sample, checked: !!ev.step?.placement?.ok };
+            state[ev.index] = { ...state[ev.index], state: ev.state, ms: ev.step?.ms ?? ev.ms ?? state[ev.index].ms, blob: ev.step?.blob || state[ev.index].blob, sample: ev.step?.sample, checked: !!ev.step?.placement?.ok, color: ev.step?.color };
             draw();
           },
         });
